@@ -487,7 +487,7 @@ html { scroll-behavior: smooth; }
 .product-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .product-name { font-size: 15px; line-height: 1.4; }
 .product-note { color: var(--muted); font-size: 13px; }
-.price { font-weight: 800; color: var(--red); direction: ltr; white-space: nowrap; }
+.price { font-weight: 800; color: var(--red); white-space: nowrap; }
 .product .price { font-size: 18px; margin-top: 2px; text-align: right; }
 .product-btn {
   display: flex;
@@ -505,3 +505,14 @@ html { scroll-behavior: smooth; }
 }
 .product-body > :nth-last-child(2) { margin-bottom: 8px; }
 .product-btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.product-img.no-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  background: linear-gradient(160deg, #8a1030, #5a0019);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+}

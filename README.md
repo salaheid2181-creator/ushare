@@ -11,7 +11,7 @@ ushare/index.html   صفحة الزبون لتفعيل يوشير أو إلغا�
 admin/index.html    لوحة الإدارة: عمل روابط التفعيل والإلغاء
 assets/css/         التصميم المشترك لكل الصفحات
 assets/js/          الكود: common.js مشترك، home.js للرئيسية، ushare.js للزبون، admin.js للإدارة
-assets/js/products.js  لائحة المنتجات والأسعار: عدّل الأسعار من هون
+assets/js/products.js  لائحة المنتجات. الأسعار بتنقرا لحالها من تطبيق متاجر غروب (متجر EID CELL)
 assets/img/products/ صور المنتجات (480×480)
 assets/img/         الصور واللوغو
 ```
