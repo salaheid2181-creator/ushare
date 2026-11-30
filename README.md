@@ -10,7 +10,8 @@ index.html          الصفحة الرئيسية يلي بيشوفها الزب
 ushare/index.html   صفحة الزبون لتفعيل يوشير أو إلغاء القديم (?n=...&gb=... أو ?cancel=1)
 admin/index.html    لوحة الإدارة: عمل روابط التفعيل والإلغاء
 assets/css/         التصميم المشترك لكل الصفحات
-assets/js/          الكود: common.js مشترك، ushare.js للزبون، admin.js للإدارة
+assets/js/          الكود: common.js مشترك، home.js للرئيسية، ushare.js للزبون، admin.js للإدارة
+assets/js/prices.js لائحة الأسعار: عدّل الأسعار من هون
 assets/img/         الصور واللوغو
 ```
 
