@@ -11,7 +11,8 @@ ushare/index.html   صفحة الزبون لتفعيل يوشير أو إلغا�
 admin/index.html    لوحة الإدارة: عمل روابط التفعيل والإلغاء
 assets/css/         التصميم المشترك لكل الصفحات
 assets/js/          الكود: common.js مشترك، home.js للرئيسية، ushare.js للزبون، admin.js للإدارة
-assets/js/prices.js لائحة الأسعار: عدّل الأسعار من هون
+assets/js/products.js  لائحة المنتجات والأسعار: عدّل الأسعار من هون
+assets/img/products/ صور المنتجات (480×480)
 assets/img/         الصور واللوغو
 ```
 

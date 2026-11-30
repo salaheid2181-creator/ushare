@@ -1,12 +1,16 @@
-// الصفحة الرئيسية: لائحة الأسعار وأزرار الخدمات
+// الصفحة الرئيسية: المنتجات بالصور والأسعار، وأزرار الخدمات
 (function () {
   "use strict";
 
   var $ = SG.$;
-  var data = window.SG_PRICES || { categories: [] };
+  var data = window.SG_PRODUCTS || { categories: [] };
 
   function waLink(text) {
     return "https://wa.me/" + SG.SHOP.whatsapp + "?text=" + encodeURIComponent(text);
+  }
+
+  function hasPrice(item) {
+    return item.price !== null && item.price !== undefined && item.price !== "";
   }
 
   function formatPrice(p) {
@@ -22,8 +26,42 @@
     return e;
   }
 
-  // ---------- الأسعار ----------
-  var tabs = $("price-tabs"), list = $("price-list");
+  function productCard(item) {
+    var li = el("li", "product");
+
+    var pic = el("div", "product-img");
+    if (item.img) {
+      var img = el("img");
+      img.src = item.img;
+      img.alt = item.name;
+      img.loading = "lazy";
+      img.width = 240;
+      img.height = 240;
+      pic.appendChild(img);
+    }
+    li.appendChild(pic);
+
+    var body = el("div", "product-body");
+    body.appendChild(el("b", "product-name", item.name));
+    if (item.note) body.appendChild(el("span", "product-note", item.note));
+
+    var priced = hasPrice(item);
+    if (priced) body.appendChild(el("span", "price", formatPrice(item.price)));
+
+    var a = el("a", "product-btn", priced ? "اطلب" : "اسأل عالسعر");
+    a.href = waLink(priced
+      ? "مرحبا، بدي اطلب: " + item.name
+      : "مرحبا، قديش سعر: " + item.name + "؟");
+    a.target = "_blank";
+    a.rel = "noopener";
+    body.appendChild(a);
+
+    li.appendChild(body);
+    return li;
+  }
+
+  // ---------- المنتجات ----------
+  var tabs = $("product-tabs"), grid = $("product-grid");
 
   function showCategory(id) {
     var cat = null;
@@ -34,27 +72,8 @@
       b.setAttribute("aria-selected", b.getAttribute("data-id") === id ? "true" : "false");
     });
 
-    list.textContent = "";
-    cat.items.forEach(function (item) {
-      var li = el("li", "price-row");
-      var info = el("div", "price-info");
-      info.appendChild(el("b", null, item.name));
-      if (item.note) info.appendChild(el("span", null, item.note));
-      li.appendChild(info);
-
-      var hasPrice = item.price !== null && item.price !== undefined && item.price !== "";
-      if (hasPrice) li.appendChild(el("span", "price", formatPrice(item.price)));
-
-      var a = el("a", "price-ask", hasPrice ? "اطلب" : "اسأل عالسعر");
-      a.href = waLink(hasPrice
-        ? "مرحبا، بدي اطلب: " + item.name
-        : "مرحبا، قديش سعر: " + item.name + "؟");
-      a.target = "_blank";
-      a.rel = "noopener";
-      li.appendChild(a);
-
-      list.appendChild(li);
-    });
+    grid.textContent = "";
+    cat.items.forEach(function (item) { grid.appendChild(productCard(item)); });
   }
 
   data.categories.forEach(function (c, i) {
@@ -72,7 +91,7 @@
     $("price-updated").hidden = false;
   }
 
-  // كروت الخدمات بتفتح القسم تبعها بالأسعار
+  // كروت الخدمات بتفتح القسم تبعها بالمنتجات
   document.querySelectorAll("[data-cat]").forEach(function (a) {
     a.addEventListener("click", function () { showCategory(a.getAttribute("data-cat")); });
   });
