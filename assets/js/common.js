@@ -5,8 +5,46 @@
   var SHOP = {
     name: "Salah Group",
     phone: "70467628",
-    whatsapp: "96170467628"
+    whatsapp: "96170467628",
+    // عنوان المحل وساعات الدوام: بس تعبّيهن، بيطلع قسم "زورنا" بالصفحة الرئيسية لحالو
+    address: "",   // مثلاً "صيدا، شارع رياض الصلح، حد الصيدلية"
+    hours: "",     // مثلاً "كل يوم من 9 الصبح لـ 10 المسا، الأحد مسكّر"
+    mapsUrl: ""    // رابط Google Maps للمحل
   };
+
+  // ---------- الأسعار ----------
+  // بيحوّل "1,150,000" أو "8M" أو "2.5K" لرقم، أو null إذا مش مفهوم
+  function parsePrice(raw) {
+    if (raw === null || raw === undefined) return null;
+    var s = String(raw).replace(/[,\s]/g, "").replace(/(L\.?L\.?|LBP|USD|\$|ل\.ل)/gi, "");
+    var m = /^(\d+(?:\.\d+)?)([KkMm]?)$/.exec(s);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (/m/i.test(m[2])) n *= 1e6;
+    else if (/k/i.test(m[2])) n *= 1e3;
+    return n > 0 ? n : null;
+  }
+
+  // p = { price: رقم, currency: "LBP" | "USD" }
+  function formatPrice(p) {
+    if (p.currency === "USD") {
+      return (p.price % 1 === 0 ? String(p.price) : p.price.toFixed(2)) + "$";
+    }
+    return Math.round(p.price).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ل.ل.";
+  }
+
+  function waLink(text, to) {
+    return "https://wa.me/" + (to || SHOP.whatsapp) + (text ? "?text=" + encodeURIComponent(text) : "");
+  }
+
+  // ---------- تطبيق عالشاشة الرئيسية ----------
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+    window.addEventListener("load", function () {
+      var root = document.querySelector('script[src$="assets/js/common.js"]');
+      var swUrl = root ? root.getAttribute("src").replace("assets/js/common.js", "sw.js") : "sw.js";
+      navigator.serviceWorker.register(swUrl).catch(function () {});
+    });
+  }
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -88,6 +126,9 @@
   window.SG = {
     SHOP: SHOP,
     $: $,
+    parsePrice: parsePrice,
+    formatPrice: formatPrice,
+    waLink: waLink,
     toLatinDigits: toLatinDigits,
     normalizeNumber: normalizeNumber,
     numberError: numberError,

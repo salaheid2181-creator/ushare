@@ -12,6 +12,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  // إذا في رمز قفل، منخبّي اللوحة لحتى ينكتب الرمز
+  try {
+    if (localStorage.getItem("sg_admin_pin") && !sessionStorage.getItem("sg_admin_open")) {
+      document.documentElement.classList.add("locked");
+    }
+  } catch (e) {}
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة Salah">
 </head>
 <body>
 
@@ -26,9 +37,10 @@
 </header>
 
 <main>
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-act" aria-selected="true" aria-controls="shop-form">تفعيل يوشير</button>
-    <button type="button" role="tab" id="tab-cancel" aria-selected="false" aria-controls="cancel-form">إلغاء يوشير قديم</button>
+  <div class="tabs tabs-3" role="tablist">
+    <button type="button" role="tab" id="tab-act" aria-selected="true" aria-controls="shop-form">تفعيل</button>
+    <button type="button" role="tab" id="tab-cancel" aria-selected="false" aria-controls="cancel-form">إلغاء قديم</button>
+    <button type="button" role="tab" id="tab-log" aria-selected="false" aria-controls="log">السجل</button>
   </div>
 
   <form id="cancel-form" class="card" novalidate hidden>
@@ -39,7 +51,10 @@
       <input type="tel" id="cclient" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
       <p class="err" id="cclient-err" hidden></p>
     </div>
-    <button type="submit" class="btn btn-primary btn-xl">اعمل رابط الإلغاء</button>
+    <div class="stack">
+      <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
+      <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
+    </div>
   </form>
 
   <form id="shop-form" class="card" novalidate>
@@ -73,7 +88,10 @@
       <p class="err" id="client-err" hidden></p>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-xl" style="margin-top:4px">اعمل الرابط</button>
+    <div class="stack" style="margin-top:4px">
+      <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
+      <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
+    </div>
   </form>
 
   <div class="card" id="result" hidden>
@@ -86,7 +104,47 @@
       <a class="btn btn-outline" id="preview-btn" href="#" target="_blank" rel="noopener">شوف شو بيشوف الزبون</a>
     </div>
   </div>
+
+  <!-- ============ السجل ============ -->
+  <section id="log" hidden>
+    <div class="card">
+      <h1>سجل الروابط</h1>
+      <p class="muted">كل رابط بتعملو بينحفظ هون، عهالتلفون بس.</p>
+      <div class="log-stats" id="log-stats"></div>
+      <ul class="log-list" id="log-list"></ul>
+      <p class="muted center" id="log-empty">لسا ما عملت ولا رابط.</p>
+      <button type="button" class="text-link" id="log-clear" hidden>امحي السجل كلّو</button>
+    </div>
+  </section>
+
+  <!-- ============ قفل اللوحة ============ -->
+  <details class="card settings" id="pin-settings">
+    <summary>قفل اللوحة برمز</summary>
+    <p class="muted" id="pin-state"></p>
+    <form id="pin-form" novalidate>
+      <label class="f" for="pin-new">رمز جديد (4 لـ 8 أرقام)</label>
+      <input type="tel" id="pin-new" inputmode="numeric" autocomplete="off" maxlength="8" class="pin-input">
+      <p class="err" id="pin-err" hidden></p>
+      <div class="stack">
+        <button type="submit" class="btn btn-primary">احفظ الرمز</button>
+        <button type="button" class="btn btn-outline" id="pin-remove" hidden>شيل القفل</button>
+      </div>
+    </form>
+    <p class="hint">الرمز بيمنع حدا يفتح اللوحة عهالتلفون. مش حماية كاملة، لأنو الموقع ما إلو سيرفر. إذا نسيت الرمز، امحي بيانات الموقع من إعدادات المتصفح.</p>
+  </details>
 </main>
+
+<!-- شاشة القفل -->
+<div class="lock" id="lock" hidden>
+  <form class="card lock-card" id="lock-form" novalidate>
+    <img src="../assets/img/logo.jpg" alt="" width="64" height="64">
+    <h1>لوحة الإدارة</h1>
+    <label class="f" for="lock-pin">اكتب الرمز</label>
+    <input type="password" id="lock-pin" inputmode="numeric" autocomplete="off" maxlength="8" class="pin-input">
+    <p class="err" id="lock-err" hidden></p>
+    <button type="submit" class="btn btn-primary btn-xl">افتح</button>
+  </form>
+</div>
 
 <footer>© Salah Group</footer>
 

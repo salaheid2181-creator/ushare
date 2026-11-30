@@ -25,6 +25,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salah Group">
 </head>
 <body class="home">
 
@@ -39,6 +42,7 @@
   <nav class="nav" aria-label="أقسام الصفحة">
     <a href="#services">خدماتنا</a>
     <a href="#products">المنتجات</a>
+    <a href="#visit" id="nav-visit" hidden>زورنا</a>
     <a href="#contact">تواصل</a>
   </nav>
 </header>
@@ -55,6 +59,11 @@
       </a>
       <a class="btn btn-light" href="tel:+96170467628">اتصل: <span dir="ltr">70 467 628</span></a>
     </div>
+  </section>
+
+  <section id="offers" class="section" hidden>
+    <h2 class="section-title">عروض 🔥</h2>
+    <ul class="product-grid" id="offers-grid"></ul>
   </section>
 
   <section id="services" class="section">
@@ -86,6 +95,11 @@
 
   <section id="products" class="section">
     <h2 class="section-title">منتجاتنا والأسعار</h2>
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="product-search" placeholder="دوّر على منتج: شاحن، A54، يوشير..." aria-label="دوّر على منتج" autocomplete="off" enterkeyhint="search">
+    </div>
+    <p class="search-count" id="search-count" aria-live="polite"></p>
     <div class="product-tabs" id="product-tabs" role="tablist"></div>
     <div class="product-filter" id="product-filter" hidden>
       <label class="f" for="model-select">اختار موديل تلفونك</label>
@@ -100,10 +114,25 @@
     <h2 class="section-title">كيف بتطلب؟</h2>
     <div class="card">
       <ol class="steps">
-        <li><span>اختار شو بدك من المنتجات، أو ابعتلنا شو بدك.</span></li>
-        <li><span>ابعتلنا على واتساب، ومنرد عليك بأسرع وقت.</span></li>
+        <li><span>زيد يلي بدك ياه عالسلّة، أو ابعتلنا شو بدك.</span></li>
+        <li><span>افتح السلّة واكبس <b>ابعت الطلب على واتساب</b>، ومنرد عليك بأسرع وقت.</span></li>
         <li><span>منبعتلك الكرت أو اليوشير، أو بتمرق تاخد غرضك من المحل ✅</span></li>
       </ol>
+    </div>
+  </section>
+
+  <section id="visit" class="section" hidden>
+    <h2 class="section-title">زورنا</h2>
+    <div class="card">
+      <div class="visit-row" id="visit-address-row">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span id="visit-address"></span>
+      </div>
+      <div class="visit-row" id="visit-hours-row">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="visit-hours"></span>
+      </div>
+      <a class="btn btn-outline" id="visit-map" href="#" target="_blank" rel="noopener" hidden>افتح الخريطة</a>
     </div>
   </section>
 
@@ -126,8 +155,57 @@
 
 <footer>© Salah Group</footer>
 
+<!-- زر السلّة العايم -->
+<button type="button" class="cart-bar" id="cart-bar" hidden>
+  <span class="cart-bar-icon" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
+    <span class="cart-count" id="cart-count">0</span>
+  </span>
+  <span class="cart-bar-text">السلّة</span>
+  <span class="cart-bar-total" id="cart-bar-total"></span>
+</button>
+
+<!-- لوحة السلّة -->
+<dialog class="sheet" id="cart-dialog" aria-labelledby="cart-title">
+  <div class="sheet-head">
+    <h2 id="cart-title">طلبك</h2>
+    <button type="button" class="sheet-close" id="cart-close" aria-label="سكّر">×</button>
+  </div>
+  <p class="muted center" id="cart-empty">السلّة فاضية. زيد منتجات من الصفحة.</p>
+  <ul class="cart-list" id="cart-list"></ul>
+  <div id="cart-footer">
+    <div class="cart-total-row"><span>المجموع</span><b class="price" id="cart-total"></b></div>
+    <p class="muted cart-unpriced" id="cart-unpriced" hidden>في أغراض بلا سعر، منخبرك سعرها عالواتساب.</p>
+    <label class="f" for="cart-note">ملاحظة <span class="opt">(اختياري: اسمك، العنوان، اللون...)</span></label>
+    <textarea id="cart-note" rows="2" maxlength="300"></textarea>
+    <a class="btn btn-wa btn-xl" id="cart-send" href="#" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>
+    <button type="button" class="text-link" id="cart-clear">فضّي السلّة</button>
+  </div>
+</dialog>
+
+<!-- تفاصيل المنتج -->
+<dialog class="sheet" id="product-dialog" aria-labelledby="pd-name">
+  <div class="sheet-head">
+    <span></span>
+    <button type="button" class="sheet-close" id="pd-close" aria-label="سكّر">×</button>
+  </div>
+  <div class="pd-gallery" id="pd-gallery"></div>
+  <p class="muted center pd-dots" id="pd-dots"></p>
+  <h2 class="pd-name" id="pd-name"></h2>
+  <p class="muted" id="pd-group"></p>
+  <p class="price pd-price" id="pd-price"></p>
+  <p class="pd-desc" id="pd-desc"></p>
+  <div class="stack">
+    <button type="button" class="btn btn-primary btn-xl" id="pd-add">زيد عالسلّة</button>
+    <a class="btn btn-outline" id="pd-ask" href="#" target="_blank" rel="noopener">اسأل على واتساب</a>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="assets/js/common.js"></script>
 <script src="assets/js/products.js"></script>
+<script src="assets/js/cart.js"></script>
 <script src="assets/js/home.js"></script>
 </body>
 </html>

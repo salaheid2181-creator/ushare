@@ -1,0 +1,45 @@
+// بيخلّي الموقع يشتغل متل تطبيق، ويفتح حتى لو النت ضعيف.
+// دايماً منجرّب النت أول (حتى تطلع آخر نسخة)، وإذا ما في نت منفتح النسخة المحفوظة.
+// أسعار ومنتجات التطبيق (firestore) ما منحفظها: لازم تكون دايماً جديدة.
+var CACHE = "salah-group-v1";
+var SHELL = [
+  "./",
+  "./admin/",
+  "./assets/css/style.css",
+  "./assets/js/common.js",
+  "./assets/js/products.js",
+  "./assets/js/cart.js",
+  "./assets/js/home.js",
+  "./assets/js/admin.js",
+  "./assets/img/logo.jpg"
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return; // التطبيق والصور الخارجية: عادي بلا حفظ
+
+  e.respondWith(
+    fetch(req).then(function (res) {
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: url.pathname.slice(-1) === "/" });
+    })
+  );
+});

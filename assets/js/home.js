@@ -1,13 +1,9 @@
-// الصفحة الرئيسية: المنتجات بالصور والأسعار، وأزرار الخدمات
+// الصفحة الرئيسية: المنتجات، البحث، العروض، تفاصيل المنتج، وأزرار الخدمات
 (function () {
   "use strict";
 
   var $ = SG.$;
   var data = window.SG_PRODUCTS || { categories: [] };
-
-  function waLink(text) {
-    return "https://wa.me/" + SG.SHOP.whatsapp + "?text=" + encodeURIComponent(text);
-  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -19,44 +15,31 @@
   // ================= القراءة من تطبيق متاجر غروب (متجر EID CELL) =================
   var APP_DB = "https://firestore.googleapis.com/v1/projects/eid-cell/databases/(default)/documents/";
   var APP_STORE = "stores/eid_cell/sections/";
-  var PRICE_SECTIONS = ["recharges", "internet"]; // منقرا منها السعر بس
+  var PRICE_SECTIONS = ["recharges", "internet"]; // منقرا منها السعر والوصف بس
 
   // اسم الماركة لكل قسم كفرات بالتطبيق
   var BRANDS = { cover: "iPhone", cover_samsung: "Samsung", cover_infinix: "Infinix", cover_tecno: "Tecno" };
 
-  var live = {};        // مكان المنتج بالتطبيق -> { price, currency }
+  var live = {};        // مكان المنتج بالتطبيق -> { price, currency, description, images, offer }
   var liveItems = {};   // قسم بالتطبيق -> [منتجات جاهزة للعرض]
+  var groupInfo = {};   // "قسم/مجموعة" -> { title, order, active }
   var loading = true, failed = {};
-
-  // بيحوّل "1,150,000" أو "8M" أو "2.5K" لرقم، أو null إذا مش مفهوم
-  function parsePrice(raw) {
-    if (raw === null || raw === undefined) return null;
-    var s = String(raw).replace(/[,\s]/g, "").replace(/(L\.?L\.?|LBP|USD|\$|ل\.ل)/gi, "");
-    var m = /^(\d+(?:\.\d+)?)([KkMm]?)$/.exec(s);
-    if (!m) return null;
-    var n = parseFloat(m[1]);
-    if (/m/i.test(m[2])) n *= 1e6;
-    else if (/k/i.test(m[2])) n *= 1e3;
-    return n > 0 ? n : null;
-  }
 
   // سعر بالليرة أقل من 10,000 أكيد غلط بالتطبيق (متل 1150 بدل 1,150,000)، فما منعرضو
   function validPrice(p) {
     return !!p && (p.currency === "USD" ? p.price < 100000 : p.price >= 10000);
   }
 
-  function priceOf(item) {
-    var p = item.app ? live[item.app] : item.livePrice;
-    if (validPrice(p)) return p;
-    var n = parsePrice(item.price);
-    return n ? { price: n, currency: data.currency || "LBP" } : null;
+  function liveOf(item) {
+    return item.app ? live[item.app] : item.live;
   }
 
-  function formatPrice(p) {
-    if (p.currency === "USD") {
-      return (p.price % 1 === 0 ? String(p.price) : p.price.toFixed(2)) + "$";
-    }
-    return Math.round(p.price).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ل.ل.";
+  function priceOf(item) {
+    var l = liveOf(item);
+    var p = l && l.price ? { price: l.price, currency: l.currency } : null;
+    if (validPrice(p)) return p;
+    var n = SG.parsePrice(item.price);
+    return n ? { price: n, currency: data.currency || "LBP" } : null;
   }
 
   function fieldValue(f) {
@@ -68,12 +51,6 @@
     if ("arrayValue" in f) return (f.arrayValue.values || []).map(fieldValue);
     return null;
   }
-
-  var FIELDS = ["name", "title", "price", "currency", "active", "image", "imageUrl", "images",
-                "order", "groupTitle", "modelLabel"];
-
-  // أسامي موديلات الكفرات من مجموعات التطبيق (sections/<قسم>/groups)
-  var groupInfo = {}; // "قسم/مجموعة" -> { title, order, active }
 
   function niceModel(t) {
     return String(t || "").trim().replace(/\s+/g, " ").replace(/^iphone/i, "iPhone");
@@ -95,6 +72,10 @@
     }).catch(function () {});
   }
 
+  var FIELDS = ["name", "title", "price", "currency", "active", "image", "imageUrl", "images",
+                "order", "groupTitle", "modelLabel", "description",
+                "offerActive", "showInOffers", "offerPrice", "offerTitle"];
+
   function loadSection(section) {
     var body = {
       structuredQuery: {
@@ -105,9 +86,9 @@
     var groupsReady = BRANDS[section] ? loadGroups(section) : Promise.resolve();
     return groupsReady.then(function () {
       return fetch(APP_DB + APP_STORE + section + ":runQuery", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
     }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -121,12 +102,27 @@
 
         var path = row.document.name.split("/" + APP_STORE)[1];
         var cur = String(fieldValue(f.currency) || "LBP").toUpperCase() === "USD" ? "USD" : "LBP";
-        var price = parsePrice(fieldValue(f.price));
-        var p = price ? { price: price, currency: cur } : null;
-        if (p) live[path] = p;
+        var images = (fieldValue(f.images) || []).filter(Boolean);
+        var main = fieldValue(f.imageUrl) || fieldValue(f.image) || images[0] || "";
+        if (main && images.indexOf(main) < 0) images.unshift(main);
+
+        var offer = null;
+        if (fieldValue(f.offerActive) === true && fieldValue(f.showInOffers) !== false) {
+          offer = { price: SG.parsePrice(fieldValue(f.offerPrice)), title: fieldValue(f.offerTitle) || "" };
+        }
+
+        var info = {
+          price: SG.parsePrice(fieldValue(f.price)),
+          currency: cur,
+          description: String(fieldValue(f.description) || "").trim(),
+          images: images,
+          offer: offer
+        };
+        live[path] = info;
 
         var name = String(fieldValue(f.name) || fieldValue(f.title) || "").trim();
         if (!name) return;
+
         // المجموعة من مكان المنتج: <قسم>/groups/<مجموعة>/products/<منتج>
         var parts = path.split("/");
         var g = parts[1] === "groups" ? groupInfo[section + "/" + parts[2]] : null;
@@ -134,12 +130,11 @@
         var group = g ? g.title : niceModel(fieldValue(f.groupTitle) || fieldValue(f.modelLabel));
         if (!group && BRANDS[section]) group = "كفرات " + BRANDS[section] + " تانية";
 
-        var images = fieldValue(f.images);
         items.push({
           id: path,
           name: name,
-          livePrice: p,
-          img: fieldValue(f.imageUrl) || fieldValue(f.image) || (images && images[0]) || "",
+          live: info,
+          img: main,
           group: group,
           groupOrder: g ? g.order : 1000,
           brand: BRANDS[section] || "",
@@ -156,54 +151,114 @@
   }
 
   // ================= كرت المنتج =================
+  function imageInto(box, src, name) {
+    function fallback() {
+      box.textContent = "";
+      box.classList.add("no-img");
+      box.appendChild(el("span", null, name));
+    }
+    if (!src) return fallback();
+    var img = el("img");
+    img.src = src;
+    img.alt = name;
+    img.loading = "lazy";
+    img.width = 240;
+    img.height = 240;
+    img.onerror = fallback;
+    box.appendChild(img);
+  }
+
+  function cartItem(item) {
+    var p = priceOf(item);
+    return {
+      key: item.id, name: item.name, group: item.group || "", img: item.img || "",
+      price: p ? p.price : null, currency: p ? p.currency : "LBP"
+    };
+  }
+
   function productCard(item, showGroup) {
     var li = el("li", "product");
 
+    var open = el("button", "product-open");
+    open.type = "button";
+    open.setAttribute("aria-label", "تفاصيل " + item.name);
+    open.addEventListener("click", function () { showDetails(item); });
+
     var pic = el("div", "product-img");
-    if (!item.img) {
-      pic.classList.add("no-img");
-      pic.appendChild(el("span", null, item.name));
-    } else {
-      var img = el("img");
-      img.src = item.img;
-      img.alt = item.name;
-      img.loading = "lazy";
-      img.width = 240;
-      img.height = 240;
-      img.onerror = function () {
-        // الصورة مش موجودة: منحط اسم المنتج بدالها
-        pic.textContent = "";
-        pic.classList.add("no-img");
-        pic.appendChild(el("span", null, item.name));
-      };
-      pic.appendChild(img);
-    }
-    li.appendChild(pic);
+    imageInto(pic, item.img, item.name);
+    var l = liveOf(item);
+    if (l && l.offer) pic.appendChild(el("span", "offer-badge", "عرض"));
+    open.appendChild(pic);
 
     var body = el("div", "product-body");
     var title = el("b", "product-name", item.name);
-    title.title = item.name;
     body.appendChild(title);
     var note = showGroup && item.group ? item.group : item.note;
     if (note) body.appendChild(el("span", "product-note", note));
 
     var p = priceOf(item);
-    if (p) body.appendChild(el("span", "price", formatPrice(p)));
+    body.appendChild(el("span", p ? "price" : "price ask", p ? SG.formatPrice(p) : "اسأل عالسعر"));
+    open.appendChild(body);
+    li.appendChild(open);
 
-    var label = showGroup && item.group && item.group !== item.name ? item.name + " (" + item.group + ")" : item.name;
-    var a = el("a", "product-btn", p ? "اطلب" : "اسأل عالسعر");
-    a.href = waLink(p ? "مرحبا، بدي اطلب: " + label : "مرحبا، قديش سعر: " + label + "؟");
-    a.target = "_blank";
-    a.rel = "noopener";
-    body.appendChild(a);
-
-    li.appendChild(body);
+    var add = el("button", "product-btn", "زيد عالسلّة");
+    add.type = "button";
+    add.addEventListener("click", function () { SGCart.add(cartItem(item)); });
+    li.appendChild(add);
     return li;
   }
+
+  // ================= تفاصيل المنتج =================
+  var dialog = $("product-dialog");
+  var detailItem = null;
+
+  function showDetails(item) {
+    detailItem = item;
+    var l = liveOf(item) || {};
+    var images = l.images && l.images.length ? l.images : (item.img ? [item.img] : []);
+
+    var gal = $("pd-gallery");
+    gal.textContent = "";
+    if (!images.length) images = [""];
+    images.forEach(function (src) {
+      var box = el("div", "pd-img");
+      imageInto(box, src, item.name);
+      var img = box.querySelector("img");
+      if (img) img.loading = "eager";
+      gal.appendChild(box);
+    });
+    gal.scrollLeft = 0;
+    $("pd-dots").textContent = images.length > 1 ? "اسحب لتشوف " + images.length + " صور" : "";
+
+    $("pd-name").textContent = item.name;
+    $("pd-group").textContent = item.group || item.note || "";
+    $("pd-group").hidden = !(item.group || item.note);
+
+    var p = priceOf(item);
+    $("pd-price").textContent = p ? SG.formatPrice(p) : "السعر عند الطلب";
+    $("pd-price").className = p ? "price pd-price" : "price ask pd-price";
+
+    var desc = l.description || "";
+    $("pd-desc").textContent = desc;
+    $("pd-desc").hidden = !desc;
+
+    var label = item.group && item.name.indexOf(item.group) < 0 ? item.name + " (" + item.group + ")" : item.name;
+    $("pd-ask").href = SG.waLink(p ? "مرحبا، عندي سؤال عن: " + label : "مرحبا، قديش سعر: " + label + "؟");
+
+    dialog.showModal();
+  }
+
+  $("pd-add").addEventListener("click", function () {
+    if (detailItem) SGCart.add(cartItem(detailItem));
+    dialog.close();
+  });
+  $("pd-close").addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
 
   // ================= الأقسام =================
   var tabs = $("product-tabs"), grid = $("product-grid"), status = $("product-status");
   var filterBox = $("product-filter"), modelSelect = $("model-select");
+  var search = $("product-search");
   var currentCat = null;
 
   function catById(id) {
@@ -262,11 +317,18 @@
     status.hidden = !msg;
   }
 
+  function drawGrid(items, showGroup) {
+    grid.textContent = "";
+    items.forEach(function (item) { grid.appendChild(productCard(item, showGroup)); });
+  }
+
   function showCategory(id) {
     var cat = catById(id);
     if (!cat) return;
+    if (search.value) { search.value = ""; }
     if (currentCat !== id) modelSelect.value = "";
     currentCat = id;
+    tabs.hidden = false;
 
     tabs.querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-id") === id ? "true" : "false");
@@ -280,8 +342,7 @@
       items = applyFilter(items);
     }
 
-    grid.textContent = "";
-    items.forEach(function (item) { grid.appendChild(productCard(item, cat.live)); });
+    drawGrid(items, !!cat.live);
 
     if (cat.live && !items.length) {
       var anyFailed = cat.live.some(function (s) { return failed[s]; });
@@ -295,6 +356,96 @@
 
   modelSelect.addEventListener("change", function () { if (currentCat) showCategory(currentCat); });
 
+  // ================= البحث =================
+  // منوحّد الكتابة: أ/إ/آ = ا، ة = ه، ى = ي، جيغا = جيجا، أرقام عربية = عادية
+  function norm(s) {
+    return SG.toLatinDigits(String(s || "")).toLowerCase()
+      .replace(/[ً-ْـ]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/غ/g, "ج")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  // كلمات بالعربي والإنكليزي بتعني نفس الشي (مكتوبة بعد norm)
+  var SYNONYMS = {
+    "ايفون": ["iphone"], "ايفن": ["iphone"], "ابل": ["iphone", "apple"], "iphone": ["ايفون"],
+    "سامسونج": ["samsung"], "سامسنج": ["samsung"], "جالكسي": ["galaxy", "samsung"], "samsung": ["سامسونج"],
+    "تكنو": ["tecno"], "تيكنو": ["tecno"], "tecno": ["تكنو"],
+    "انفينكس": ["infinix"], "انفنكس": ["infinix"], "infinix": ["انفينكس"],
+    "الفا": ["alfa"], "alfa": ["الفا"], "تاتش": ["touch", "mtc"], "touch": ["تاتش"], "mtc": ["تاتش"],
+    "يوشير": ["ushare", "usher"], "ushare": ["يوشير"], "usher": ["يوشير"],
+    "gb": ["جيجا"], "جيجا": ["gb"], "كفر": ["كفرات", "cover", "case"], "cover": ["كفر"], "case": ["كفر"],
+    "شاحن": ["charger"], "charger": ["شاحن"], "سماعه": ["سماعات", "airpods"], "سماعات": ["airpods"],
+    "كبل": ["وصله", "cable"], "وصله": ["كبل", "cable"], "cable": ["كبل", "وصله"]
+  };
+
+  function allItems() {
+    var out = [];
+    data.categories.forEach(function (c) {
+      itemsOf(c).forEach(function (it) { out.push({ item: it, cat: c }); });
+    });
+    return out;
+  }
+
+  function runSearch() {
+    var q = norm(search.value);
+    if (!q) {
+      if (currentCat) showCategory(currentCat);
+      return;
+    }
+    var words = q.split(" ").map(function (w) { return [w].concat(SYNONYMS[w] || []); });
+    var found = allItems().filter(function (x) {
+      var hay = norm([x.item.name, x.item.note, x.item.group, x.item.brand, x.cat.title].join(" "));
+      return words.every(function (alts) {
+        return alts.some(function (w) { return hay.indexOf(w) >= 0; });
+      });
+    }).map(function (x) { return x.item; });
+
+    tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+    filterBox.hidden = true;
+    drawGrid(found, true);
+    showStatus(found.length ? "" : (loading ? "عم نحمّل المنتجات..." :
+      "ما لقينا شي. جرّب كلمة تانية، أو ابعتلنا على واتساب شو بدك."));
+    $("search-count").textContent = found.length ? "لقينا " + found.length + " منتج" : "";
+  }
+
+  var searchTimer;
+  search.addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      if (!search.value) $("search-count").textContent = "";
+      runSearch();
+    }, 150);
+  });
+
+  // ================= العروض =================
+  function drawOffers() {
+    var list = [];
+    allItems().forEach(function (x) {
+      var l = liveOf(x.item);
+      if (l && l.offer && list.indexOf(x.item) < 0) list.push(x.item);
+    });
+    var box = $("offers-grid");
+    box.textContent = "";
+    list.forEach(function (item) { box.appendChild(productCard(item, true)); });
+    $("offers").hidden = !list.length;
+  }
+
+  // ================= زورنا =================
+  function drawVisit() {
+    var s = SG.SHOP;
+    if (!s.address && !s.hours && !s.mapsUrl) return;
+    $("visit-address").textContent = s.address;
+    $("visit-address-row").hidden = !s.address;
+    $("visit-hours").textContent = s.hours;
+    $("visit-hours-row").hidden = !s.hours;
+    if (s.mapsUrl) $("visit-map").href = s.mapsUrl;
+    $("visit-map").hidden = !s.mapsUrl;
+    $("visit").hidden = false;
+    $("nav-visit").hidden = false;
+  }
+
+  // ================= البداية =================
   data.categories.forEach(function (c, i) {
     var b = el("button", null, c.title);
     b.type = "button";
@@ -312,7 +463,9 @@
   });
   Promise.all(sections.map(loadSection)).then(function () {
     loading = false;
-    if (currentCat) showCategory(currentCat);
+    drawOffers();
+    if (search.value) runSearch();
+    else if (currentCat) showCategory(currentCat);
   });
 
   // كروت الخدمات بتفتح القسم تبعها بالمنتجات
@@ -322,6 +475,8 @@
 
   // أزرار واتساب العامة
   document.querySelectorAll("[data-wa]").forEach(function (a) {
-    a.href = waLink(a.getAttribute("data-wa"));
+    a.href = SG.waLink(a.getAttribute("data-wa"));
   });
+
+  drawVisit();
 })();
