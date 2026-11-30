@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salah Group | الإدارة</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/img/logo.jpg">
+<link rel="apple-touch-icon" href="../assets/img/logo.jpg">
+<meta name="theme-color" content="#7a0c28">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <img src="../assets/img/logo.jpg" alt="لوغو Salah Group" width="52" height="52">
+    <div>
+      <div class="shop-name">Salah Group</div>
+      <div class="shop-sub">لوحة الإدارة</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-act" aria-selected="true" aria-controls="shop-form">تفعيل يوشير</button>
+    <button type="button" role="tab" id="tab-cancel" aria-selected="false" aria-controls="cancel-form">إلغاء يوشير قديم</button>
+  </div>
+
+  <form id="cancel-form" class="card" novalidate hidden>
+    <h1>رابط إلغاء يوشير قديم</h1>
+    <p class="muted">للزبون المشترك بيوشير عند حدا تاني. الرابط بيفتحلو كود الإلغاء جاهز، وفيه الخطوات إذا علق.</p>
+    <div class="field">
+      <label class="f" for="cclient">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
+      <input type="tel" id="cclient" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
+      <p class="err" id="cclient-err" hidden></p>
+    </div>
+    <button type="submit" class="btn btn-primary btn-xl">اعمل رابط الإلغاء</button>
+  </form>
+
+  <form id="shop-form" class="card" novalidate>
+    <h1>اعمل رابط تفعيل</h1>
+    <p class="muted">بعد ما تبعت اليوشير من موقع ألفا، اعمل الرابط وابعته للزبون.</p>
+
+    <div class="field">
+      <label class="f" for="primary">رقم الخط الأساسي</label>
+      <input type="tel" id="primary" inputmode="numeric" autocomplete="off" placeholder="70123456" maxlength="20">
+      <p class="hint">الخط يلي عم تبعت منه اليوشير. كل رقم بتستعملو بينحفظ تحت، اكبس عليه لتختارو.</p>
+      <div class="chips" id="primary-chips"></div>
+      <p class="err" id="primary-err" hidden></p>
+    </div>
+
+    <div class="field">
+      <span class="f" style="display:block;font-weight:700;margin-bottom:6px" id="gb-label">الكمية</span>
+      <div class="seg" role="radiogroup" aria-labelledby="gb-label">
+        <input type="radio" name="gb" id="gb5" value="5.5"><label for="gb5">5.5<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb11" value="11"><label for="gb11">11<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb22" value="22" checked><label for="gb22">22<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb33" value="33"><label for="gb33">33<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb44" value="44"><label for="gb44">44<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb55" value="55"><label for="gb55">55<small>جيجا</small></label>
+        <input type="radio" name="gb" id="gb66" value="66"><label for="gb66">66<small>جيجا</small></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="f" for="client">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
+      <input type="tel" id="client" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
+      <p class="err" id="client-err" hidden></p>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-xl" style="margin-top:4px">اعمل الرابط</button>
+  </form>
+
+  <div class="card" id="result" hidden>
+    <h2>الرابط جاهز</h2>
+    <p class="warn" id="file-warn" hidden>انتبه: الصفحة مفتوحة من جهازك، فالرابط ما رح يشتغل عند الزبون. افتح لوحة الإدارة من الموقع عالإنترنت.</p>
+    <div class="link-box" id="link-out"></div>
+    <div class="stack">
+      <a class="btn btn-wa" id="wa-btn" href="#" target="_blank" rel="noopener">ابعت على واتساب</a>
+      <button type="button" class="btn btn-outline" id="copy-link">نسخ الرابط</button>
+      <a class="btn btn-outline" id="preview-btn" href="#" target="_blank" rel="noopener">شوف شو بيشوف الزبون</a>
+    </div>
+  </div>
+</main>
+
+<footer>© Salah Group</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/admin.js"></script>
+</body>
+</html>

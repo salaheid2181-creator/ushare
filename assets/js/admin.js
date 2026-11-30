@@ -1,0 +1,173 @@
+// لوحة الإدارة: عمل روابط تفعيل وإلغاء يوشير
+(function () {
+  "use strict";
+
+  var $ = SG.$;
+  var normalizeNumber = SG.normalizeNumber;
+  var numberError = SG.numberError;
+
+  var STORE_KEY = "ushare_primary";
+  var LIST_KEY = "ushare_primaries";
+  var LIST_MAX = 8;
+
+  function storeGet() { try { return localStorage.getItem(STORE_KEY) || ""; } catch (e) { return ""; } }
+  function storeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) {} }
+
+  // لائحة الخطوط الأساسية المحفوظة (الأحدث أول)
+  function listGet() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); } catch (e) {}
+    if (!Array.isArray(a)) a = [];
+    var last = storeGet();
+    if (last && a.indexOf(last) < 0) a.unshift(last);
+    return a.filter(function (x) { return /^\d{8}$/.test(x); }).slice(0, LIST_MAX);
+  }
+  function listSet(a) { try { localStorage.setItem(LIST_KEY, JSON.stringify(a)); } catch (e) {} }
+
+  // عنوان صفحة الزبون (فولدر ushare جنب فولدر admin)
+  var base = new URL("../ushare/", location.href.split("#")[0]).href;
+  if (location.protocol === "file:") $("file-warn").hidden = false;
+
+  var primary = $("primary"), client = $("client"), cclient = $("cclient");
+  var currentLink = "";
+  primary.value = storeGet();
+
+  function showErr(input, errEl, msg) {
+    errEl.textContent = msg || "";
+    errEl.hidden = !msg;
+    input.classList.toggle("bad", !!msg);
+  }
+
+  // أي تعديل بيخفي الرابط القديم حتى ما ينبعت رابط غلط
+  function invalidate() { $("result").hidden = true; }
+
+  function renderChips() {
+    var box = $("primary-chips");
+    var current = normalizeNumber(primary.value);
+    box.textContent = "";
+    listGet().forEach(function (num) {
+      var chip = document.createElement("span");
+      chip.className = "chip" + (num === current ? " on" : "");
+
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "chip-n";
+      pick.textContent = num;
+      pick.setAttribute("aria-pressed", num === current ? "true" : "false");
+      pick.addEventListener("click", function () {
+        primary.value = num;
+        storeSet(num);
+        showErr(primary, $("primary-err"), "");
+        invalidate();
+        renderChips();
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "chip-x";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "امحي الرقم " + num);
+      del.addEventListener("click", function () {
+        if (!confirm("بدك تمحي الرقم " + num + " من اللائحة؟")) return;
+        listSet(listGet().filter(function (x) { return x !== num; }));
+        if (storeGet() === num) storeSet("");
+        renderChips();
+      });
+
+      chip.appendChild(pick);
+      chip.appendChild(del);
+      box.appendChild(chip);
+    });
+  }
+
+  // التبويبات
+  function selectTab(cancel) {
+    $("tab-act").setAttribute("aria-selected", cancel ? "false" : "true");
+    $("tab-cancel").setAttribute("aria-selected", cancel ? "true" : "false");
+    $("shop-form").hidden = cancel;
+    $("cancel-form").hidden = !cancel;
+    invalidate();
+  }
+  $("tab-act").addEventListener("click", function () { selectTab(false); });
+  $("tab-cancel").addEventListener("click", function () { selectTab(true); });
+
+  function showResult(link, msg, c) {
+    currentLink = link;
+    var waBase = c ? "https://wa.me/961" + c.replace(/^0/, "") : "https://wa.me/";
+    $("wa-btn").href = waBase + "?text=" + encodeURIComponent(msg);
+    $("preview-btn").href = link;
+    $("link-out").textContent = link;
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // رقم زبون اختياري: بيرجع الرقم، أو "" إذا فاضي، أو false إذا غلط
+  function optionalClient(input) {
+    var err = $(input.id + "-err");
+    if (!input.value.trim()) { showErr(input, err, ""); return ""; }
+    var c = normalizeNumber(input.value);
+    if (!c) { showErr(input, err, numberError(input.value)); input.focus(); return false; }
+    showErr(input, err, "");
+    input.value = c;
+    return c;
+  }
+
+  $("cancel-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = optionalClient(cclient);
+    if (c === false) return;
+    var link = base + "?cancel=1";
+    var msg =
+      "مرحبا 👋\n" +
+      "حتى نقدر نفعّلك يوشير جديد من Salah Group، لازم تلغي اليوشير القديم من خطّك أول.\n\n" +
+      "اكبس عالرابط وامشي عالخطوات:\n" +
+      link;
+    showResult(link, msg, c);
+  });
+
+  $("shop-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var n = normalizeNumber(primary.value);
+    if (!n) { showErr(primary, $("primary-err"), numberError(primary.value)); primary.focus(); return; }
+    showErr(primary, $("primary-err"), "");
+    primary.value = n;
+    storeSet(n);
+    listSet([n].concat(listGet().filter(function (x) { return x !== n; })).slice(0, LIST_MAX));
+    renderChips();
+
+    var c = optionalClient(client);
+    if (c === false) return;
+
+    var gb = document.querySelector('input[name="gb"]:checked').value;
+    var link = base + "?n=" + n + "&gb=" + gb;
+
+    var msg =
+      "مرحبا 👋\n" +
+      "وصلتك " + gb + " جيجا يوشير من ألفا، من Salah Group.\n\n" +
+      "⚠️ حتى تشتغل، لازم تفعّلها خلال 24 ساعة:\n" +
+      "1. اكبس عالرابط\n" +
+      "2. اكبس الزر الأحمر \"فعّل يوشير هلّق\"\n" +
+      "3. اكبس إرسال بالرسائل\n\n" +
+      link;
+
+    showResult(link, msg, c);
+  });
+
+  [primary, client, cclient].forEach(function (el) {
+    el.addEventListener("input", function () {
+      invalidate();
+      showErr(el, $(el.id + "-err"), "");
+      if (el === primary) renderChips();
+    });
+  });
+  document.querySelectorAll('input[name="gb"]').forEach(function (r) {
+    r.addEventListener("change", invalidate);
+  });
+
+  $("copy-link").addEventListener("click", function () {
+    if (currentLink) SG.copyText(currentLink);
+  });
+
+  renderChips();
+})();
