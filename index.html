@@ -10,7 +10,7 @@
     if (q.has("n") || q.has("cancel")) location.replace("ushare/" + location.search);
   })();
 </script>
-<title>Salah Group | كروت، يوشير، تلفونات وأكسسوارات</title>
+<title>Salah Group | كروت، يوشير، كفرات وأكسسوارات</title>
 <meta name="description" content="Salah Group: كروت وتشريج ألفا وتاتش، يوشير وباقات إنترنت، تلفونات وأكسسوارات. احكينا على واتساب.">
 <meta property="og:site_name" content="Salah Group">
 <meta property="og:title" content="Salah Group">
@@ -78,8 +78,8 @@
         <span class="service-icon" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
         </span>
-        <b>أكسسوارات</b>
-        <span>سماعات، شواحن، كبلات وأكتر</span>
+        <b>أكسسوارات وكفرات</b>
+        <span>كفرات لكل الموديلات، سماعات، شواحن وأكتر</span>
       </a>
     </div>
   </section>
@@ -87,7 +87,11 @@
   <section id="products" class="section">
     <h2 class="section-title">منتجاتنا والأسعار</h2>
     <div class="product-tabs" id="product-tabs" role="tablist"></div>
-    <p class="muted price-updated" id="price-updated" hidden></p>
+    <div class="product-filter" id="product-filter" hidden>
+      <label class="f" for="model-select">اختار موديل تلفونك</label>
+      <select id="model-select"></select>
+    </div>
+    <p class="product-status" id="product-status" role="status" hidden></p>
     <ul class="product-grid" id="product-grid"></ul>
     <p class="muted price-foot">الأسعار ممكن تتغيّر حسب الدولار. اسألنا على واتساب لتتأكد.</p>
   </section>

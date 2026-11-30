@@ -2,6 +2,7 @@
 // الأسعار بتنقرا لحالها من تطبيق متاجر غروب (متجر EID CELL):
 //   app: مكان المنتج بالتطبيق. إذا غيّرت السعر بالتطبيق، بيتغيّر عالموقع.
 //   price: سعر احتياطي بالليرة، بيطلع إذا المنتج مش بالتطبيق أو التطبيق ما ردّ.
+//   live: أقسام بالتطبيق، منتجاتها كلها (صور وأسامي وأسعار) بتنقرا من التطبيق.
 //   إذا ما في سعر أبداً، بيطلع للزبون زر "اسأل عالسعر".
 // note: سطر صغير تحت اسم المنتج (اختياري). img: صورة المنتج.
 window.SG_PRODUCTS = {
@@ -351,100 +352,21 @@ window.SG_PRODUCTS = {
     {
       id: "accessories",
       title: "أكسسوارات",
-      items: [
-        {
-          id: "airpods",
-          name: "سماعات AirPods",
-          price: null,
-          img: "assets/img/products/airpods.jpg",
-          note: "بلوتوث"
-        },
-        {
-          id: "airpods-max",
-          name: "سماعات AirPods Max",
-          price: null,
-          img: "assets/img/products/airpods-max.jpg",
-          note: "بلوتوث"
-        },
-        {
-          id: "headphones",
-          name: "سماعات رأس",
-          price: null,
-          img: "assets/img/products/headphones.jpg",
-          note: "بلوتوث"
-        },
-        {
-          id: "cat-headphones",
-          name: "سماعات بأدنين قطة",
-          price: null,
-          img: "assets/img/products/cat-headphones.jpg",
-          note: "بلوتوث مع ضو"
-        },
-        {
-          id: "wired-earphones",
-          name: "سماعات سلك",
-          price: null,
-          img: "assets/img/products/wired-earphones.jpg",
-          note: "وصلة 3.5 ملم"
-        },
-        {
-          id: "charger-25w",
-          name: "شاحن 25 واط",
-          price: null,
-          img: "assets/img/products/charger-25w.jpg",
-          note: "Type-C"
-        },
-        {
-          id: "charger-45w",
-          name: "شاحن 45 واط",
-          price: null,
-          img: "assets/img/products/charger-45w.jpg",
-          note: "Type-C"
-        },
-        {
-          id: "car-charger",
-          name: "شاحن سيارة",
-          price: null,
-          img: "assets/img/products/car-charger.jpg"
-        },
-        {
-          id: "cable-c-c",
-          name: "كبل Type-C لـ Type-C",
-          price: null,
-          img: "assets/img/products/cable-c-c.jpg"
-        },
-        {
-          id: "cable-usb-c",
-          name: "كبل USB لـ Type-C",
-          price: null,
-          img: "assets/img/products/cable-usb-c.jpg"
-        },
-        {
-          id: "cable-micro",
-          name: "كبل Micro USB",
-          price: null,
-          img: "assets/img/products/cable-micro.jpg"
-        },
-        {
-          id: "cable-aux",
-          name: "كبل AUX",
-          price: null,
-          img: "assets/img/products/cable-aux.jpg",
-          note: "وصلة صوت"
-        },
-        {
-          id: "car-holder",
-          name: "حامل تلفون للسيارة",
-          price: null,
-          img: "assets/img/products/car-holder.jpg"
-        },
-        {
-          id: "mini-fan",
-          name: "مروحة صغيرة",
-          price: null,
-          img: "assets/img/products/mini-fan.jpg"
-        }
-      ]
+      live: [
+        "accessory"
+      ],
+      items: []
+    },
+    {
+      id: "covers",
+      title: "كفرات",
+      live: [
+        "cover",
+        "cover_samsung",
+        "cover_infinix",
+        "cover_tecno"
+      ],
+      items: []
     }
   ]
 };

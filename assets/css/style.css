@@ -463,7 +463,7 @@ html { scroll-behavior: smooth; }
 }
 .product-tabs button[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff; }
 .product-tabs button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-.price-updated { font-size: 13px; margin: 0 4px 10px; }
+
 
 .product-grid {
   list-style: none;
@@ -515,4 +515,40 @@ html { scroll-behavior: smooth; }
   color: #fff;
   font-weight: 800;
   font-size: 18px;
+}
+
+.product-filter { margin: 0 0 12px; }
+.product-filter select {
+  width: 100%;
+  min-height: 50px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 6px 12px;
+}
+.product-filter select:focus { outline: none; border-color: var(--red); }
+.product-status {
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 22px 16px;
+  margin: 0 0 12px;
+}
+.product-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.product-note {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
