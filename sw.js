@@ -1,16 +1,20 @@
 // بيخلّي الموقع يشتغل متل تطبيق، ويفتح حتى لو النت ضعيف.
 // دايماً منجرّب النت أول (حتى تطلع آخر نسخة)، وإذا ما في نت منفتح النسخة المحفوظة.
 // أسعار ومنتجات التطبيق (firestore) ما منحفظها: لازم تكون دايماً جديدة.
-var CACHE = "salah-group-v1";
+var CACHE = "salah-group-v2";
 var SHELL = [
   "./",
   "./admin/",
+  "./admin/office/",
   "./assets/css/style.css",
   "./assets/js/common.js",
   "./assets/js/products.js",
   "./assets/js/cart.js",
   "./assets/js/home.js",
   "./assets/js/admin.js",
+  "./assets/js/appdata.js",
+  "./assets/js/lock.js",
+  "./assets/js/office.js",
   "./assets/img/logo.jpg"
 ];
 

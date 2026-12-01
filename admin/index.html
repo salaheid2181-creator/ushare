@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة Salah">
 </head>
-<body>
+<body class="admin">
 
 <header class="top">
   <div class="top-inner">
@@ -34,6 +34,10 @@
       <div class="shop-sub">لوحة الإدارة</div>
     </div>
   </div>
+  <nav class="nav" aria-label="لوحة الإدارة">
+    <a href="./" aria-current="page">روابط اليوشير</a>
+    <a href="office/">المكتب 🏢</a>
+  </nav>
 </header>
 
 <main>
@@ -134,23 +138,12 @@
   </details>
 </main>
 
-<!-- شاشة القفل -->
-<div class="lock" id="lock" hidden>
-  <form class="card lock-card" id="lock-form" novalidate>
-    <img src="../assets/img/logo.jpg" alt="" width="64" height="64">
-    <h1>لوحة الإدارة</h1>
-    <label class="f" for="lock-pin">اكتب الرمز</label>
-    <input type="password" id="lock-pin" inputmode="numeric" autocomplete="off" maxlength="8" class="pin-input">
-    <p class="err" id="lock-err" hidden></p>
-    <button type="submit" class="btn btn-primary btn-xl">افتح</button>
-  </form>
-</div>
-
 <footer>© Salah Group</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/admin.js"></script>
+<script src="../assets/js/lock.js"></script>
 </body>
 </html>
