@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Salah Group | الإدارة</title>
+<title>Salah Group | المكتب</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../assets/img/logo.jpg">
 <link rel="apple-touch-icon" href="../assets/img/logo.jpg">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-  // إذا في رمز قفل، منخبّي اللوحة لحتى ينكتب الرمز
+  // إذا في رمز قفل، منخبّي المكتب لحتى ينكتب الرمز
   try {
     if (localStorage.getItem("sg_admin_pin") && !sessionStorage.getItem("sg_admin_open")) {
       document.documentElement.classList.add("locked");
@@ -22,108 +22,259 @@
   } catch (e) {}
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="إدارة Salah">
+<meta name="apple-mobile-web-app-title" content="مكتب Salah">
 </head>
-<body class="admin">
+<body class="office">
 
 <header class="top">
   <div class="top-inner">
     <img src="../assets/img/logo.jpg" alt="لوغو Salah Group" width="52" height="52">
     <div>
-      <div class="shop-name">Salah Group</div>
-      <div class="shop-sub">لوحة الإدارة</div>
+      <div class="shop-name">مكتب Salah Group</div>
+      <div class="shop-sub">شغل المحل كلّو بمكان واحد</div>
     </div>
   </div>
-  <nav class="nav" aria-label="لوحة الإدارة">
-    <a href="./" aria-current="page">روابط اليوشير</a>
-    <a href="office/">المكتب 🏢</a>
-  </nav>
 </header>
 
 <main>
-  <div class="tabs tabs-3" role="tablist">
-    <button type="button" role="tab" id="tab-act" aria-selected="true" aria-controls="shop-form">تفعيل</button>
-    <button type="button" role="tab" id="tab-cancel" aria-selected="false" aria-controls="cancel-form">إلغاء قديم</button>
-    <button type="button" role="tab" id="tab-log" aria-selected="false" aria-controls="log">السجل</button>
+
+  <!-- المكاتب -->
+  <div class="desk-grid" role="tablist" aria-label="المكاتب">
+    <button type="button" class="desk" role="tab" data-desk="ushare" aria-selected="true">
+      <span class="desk-icon" aria-hidden="true">📶</span><b>اليوشير</b><span class="desk-count" id="count-ushare"></span>
+    </button>
+    <button type="button" class="desk" role="tab" data-desk="tasks" aria-selected="false">
+      <span class="desk-icon" aria-hidden="true">📋</span><b>المهام</b><span class="desk-count" id="count-tasks"></span>
+    </button>
+    <button type="button" class="desk" role="tab" data-desk="replies" aria-selected="false">
+      <span class="desk-icon" aria-hidden="true">💬</span><b>ردود جاهزة</b><span class="desk-count"></span>
+    </button>
+    <button type="button" class="desk" role="tab" data-desk="marketing" aria-selected="false">
+      <span class="desk-icon" aria-hidden="true">📣</span><b>التسويق</b><span class="desk-count"></span>
+    </button>
+    <button type="button" class="desk" role="tab" data-desk="check" aria-selected="false">
+      <span class="desk-icon" aria-hidden="true">🔍</span><b>فحص المتجر</b><span class="desk-count" id="count-check"></span>
+    </button>
+    <button type="button" class="desk" role="tab" data-desk="report" aria-selected="false">
+      <span class="desk-icon" aria-hidden="true">📊</span><b>التقرير والسجل</b><span class="desk-count" id="count-report"></span>
+    </button>
   </div>
 
-  <form id="cancel-form" class="card" novalidate hidden>
-    <h1>رابط إلغاء يوشير قديم</h1>
-    <p class="muted">للزبون المشترك بيوشير عند حدا تاني. الرابط بيفتحلو كود الإلغاء جاهز، وفيه الخطوات إذا علق.</p>
-    <div class="field">
-      <label class="f" for="cclient">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
-      <input type="tel" id="cclient" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
-      <p class="err" id="cclient-err" hidden></p>
-    </div>
-    <div class="stack">
-      <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
-      <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
-    </div>
-  </form>
+  <p class="product-status" id="app-status" role="status" hidden></p>
 
-  <form id="shop-form" class="card" novalidate>
-    <h1>اعمل رابط تفعيل</h1>
-    <p class="muted">بعد ما تبعت اليوشير من موقع ألفا، اعمل الرابط وابعته للزبون.</p>
-
-    <div class="field">
-      <label class="f" for="primary">رقم الخط الأساسي</label>
-      <input type="tel" id="primary" inputmode="numeric" autocomplete="off" placeholder="70123456" maxlength="20">
-      <p class="hint">الخط يلي عم تبعت منه اليوشير. كل رقم بتستعملو بينحفظ تحت، اكبس عليه لتختارو.</p>
-      <div class="chips" id="primary-chips"></div>
-      <p class="err" id="primary-err" hidden></p>
+  <!-- ============ اليوشير ============ -->
+  <section class="desk-panel" id="desk-ushare">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-act" aria-selected="true" aria-controls="shop-form">تفعيل يوشير</button>
+      <button type="button" role="tab" id="tab-cancel" aria-selected="false" aria-controls="cancel-form">إلغاء يوشير قديم</button>
     </div>
 
-    <div class="field">
-      <span class="f" style="display:block;font-weight:700;margin-bottom:6px" id="gb-label">الكمية</span>
-      <div class="seg" role="radiogroup" aria-labelledby="gb-label">
-        <input type="radio" name="gb" id="gb5" value="5.5"><label for="gb5">5.5<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb11" value="11"><label for="gb11">11<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb22" value="22" checked><label for="gb22">22<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb33" value="33"><label for="gb33">33<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb44" value="44"><label for="gb44">44<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb55" value="55"><label for="gb55">55<small>جيجا</small></label>
-        <input type="radio" name="gb" id="gb66" value="66"><label for="gb66">66<small>جيجا</small></label>
+    <form id="cancel-form" class="card" novalidate hidden>
+      <h1>رابط إلغاء يوشير قديم</h1>
+      <p class="muted">للزبون المشترك بيوشير عند حدا تاني. الرابط بيفتحلو كود الإلغاء جاهز، وفيه الخطوات إذا علق.</p>
+      <div class="field">
+        <label class="f" for="cclient">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
+        <input type="tel" id="cclient" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
+        <p class="err" id="cclient-err" hidden></p>
+      </div>
+      <div class="stack">
+        <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
+        <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
+      </div>
+    </form>
+
+    <form id="shop-form" class="card" novalidate>
+      <h1>اعمل رابط تفعيل</h1>
+      <p class="muted">بعد ما تبعت اليوشير من موقع ألفا، اعمل الرابط وابعته للزبون.</p>
+
+      <div class="field">
+        <label class="f" for="primary">رقم الخط الأساسي</label>
+        <input type="tel" id="primary" inputmode="numeric" autocomplete="off" placeholder="70123456" maxlength="20">
+        <p class="hint">الخط يلي عم تبعت منه اليوشير. كل رقم بتستعملو بينحفظ تحت، اكبس عليه لتختارو.</p>
+        <div class="chips" id="primary-chips"></div>
+        <p class="err" id="primary-err" hidden></p>
+      </div>
+
+      <div class="field">
+        <span class="f" style="display:block;font-weight:700;margin-bottom:6px" id="gb-label">الكمية</span>
+        <div class="seg" role="radiogroup" aria-labelledby="gb-label">
+          <input type="radio" name="gb" id="gb5" value="5.5"><label for="gb5">5.5<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb11" value="11"><label for="gb11">11<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb22" value="22" checked><label for="gb22">22<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb33" value="33"><label for="gb33">33<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb44" value="44"><label for="gb44">44<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb55" value="55"><label for="gb55">55<small>جيجا</small></label>
+          <input type="radio" name="gb" id="gb66" value="66"><label for="gb66">66<small>جيجا</small></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="f" for="client">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
+        <input type="tel" id="client" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
+        <p class="err" id="client-err" hidden></p>
+      </div>
+
+      <div class="stack" style="margin-top:4px">
+        <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
+        <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
+      </div>
+    </form>
+
+    <div class="card" id="result" hidden>
+      <h2>الرابط جاهز</h2>
+      <p class="warn" id="file-warn" hidden>انتبه: الصفحة مفتوحة من جهازك، فالرابط ما رح يشتغل عند الزبون. افتح المكتب من الموقع عالإنترنت.</p>
+      <div class="link-box" id="link-out"></div>
+      <div class="stack">
+        <a class="btn btn-wa" id="wa-btn" href="#" target="_blank" rel="noopener">ابعت على واتساب</a>
+        <button type="button" class="btn btn-outline" id="copy-link">نسخ الرابط</button>
+        <a class="btn btn-outline" id="preview-btn" href="#" target="_blank" rel="noopener">شوف شو بيشوف الزبون</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ المهام ============ -->
+  <section class="desk-panel" id="desk-tasks" hidden>
+    <div class="card">
+      <h1>المهام</h1>
+      <p class="muted">شغلات بدك تعملها بالمحل. بتنحفظ عهالتلفون.</p>
+      <form class="task-add" id="task-form" novalidate>
+        <input type="text" id="task-text" maxlength="200" placeholder="مثلاً: صلّح سعر يوشير 22 بالتطبيق" aria-label="مهمة جديدة" autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-sm">زيد</button>
+      </form>
+      <div class="chips-row" role="group" aria-label="فرز المهام">
+        <button type="button" class="chip-btn" data-filter="open" aria-pressed="true">لسا</button>
+        <button type="button" class="chip-btn" data-filter="done" aria-pressed="false">خلصوا</button>
+        <button type="button" class="chip-btn" data-filter="all" aria-pressed="false">الكل</button>
+      </div>
+      <ul class="task-list" id="task-list"></ul>
+      <p class="muted center" id="task-empty"></p>
+    </div>
+  </section>
+
+  <!-- ============ ردود جاهزة ============ -->
+  <section class="desk-panel" id="desk-replies" hidden>
+    <div class="card">
+      <h1>ردود جاهزة</h1>
+      <p class="muted">اختار نوع الرد، والأسعار بتنعبّى من التطبيق لحالها. عدّل إذا بدك، وانسخ أو ابعت.</p>
+
+      <label class="f" for="reply-type">نوع الرد</label>
+      <select class="office-select" id="reply-type">
+        <option value="price">سعر منتج</option>
+        <option value="covers">كفرات لموديل</option>
+        <option value="ushare">أسعار اليوشير</option>
+        <option value="alfa">أسعار كروت ألفا</option>
+        <option value="touch">أسعار كروت تاتش</option>
+        <option value="activate">طريقة تفعيل اليوشير</option>
+        <option value="closed">المحل مسكّر هلّق</option>
+        <option value="thanks">شكراً عالطلب</option>
+      </select>
+
+      <div class="field" id="reply-product-box">
+        <label class="f" for="reply-product">المنتج</label>
+        <select class="office-select" id="reply-product"></select>
+      </div>
+      <div class="field" id="reply-model-box" hidden>
+        <label class="f" for="reply-model">الموديل</label>
+        <select class="office-select" id="reply-model"></select>
+      </div>
+
+      <label class="f" for="reply-out">الرد</label>
+      <textarea class="out-box" id="reply-out" rows="8"></textarea>
+      <div class="stack">
+        <button type="button" class="btn btn-primary" data-copy-from="reply-out">نسخ الرد</button>
+        <a class="btn btn-wa" data-wa-from="reply-out" href="#" target="_blank" rel="noopener">افتح بواتساب</a>
       </div>
     </div>
 
-    <div class="field">
-      <label class="f" for="client">رقم الزبون <span class="opt">(اختياري، لواتساب)</span></label>
-      <input type="tel" id="client" inputmode="numeric" autocomplete="off" placeholder="03123456" maxlength="20">
-      <p class="err" id="client-err" hidden></p>
-    </div>
-
-    <div class="stack" style="margin-top:4px">
-      <button type="submit" class="btn btn-wa btn-xl" value="send">اعمل وابعت على واتساب</button>
-      <button type="submit" class="btn btn-outline" value="link">اعمل الرابط بس</button>
-    </div>
-  </form>
-
-  <div class="card" id="result" hidden>
-    <h2>الرابط جاهز</h2>
-    <p class="warn" id="file-warn" hidden>انتبه: الصفحة مفتوحة من جهازك، فالرابط ما رح يشتغل عند الزبون. افتح لوحة الإدارة من الموقع عالإنترنت.</p>
-    <div class="link-box" id="link-out"></div>
-    <div class="stack">
-      <a class="btn btn-wa" id="wa-btn" href="#" target="_blank" rel="noopener">ابعت على واتساب</a>
-      <button type="button" class="btn btn-outline" id="copy-link">نسخ الرابط</button>
-      <a class="btn btn-outline" id="preview-btn" href="#" target="_blank" rel="noopener">شوف شو بيشوف الزبون</a>
-    </div>
-  </div>
-
-  <!-- ============ السجل ============ -->
-  <section id="log" hidden>
     <div class="card">
-      <h1>سجل الروابط</h1>
-      <p class="muted">كل رابط بتعملو بينحفظ هون، عهالتلفون بس.</p>
-      <div class="log-stats" id="log-stats"></div>
+      <h2>ردودك المحفوظة</h2>
+      <p class="muted">ردود بتكتبها مرة وحدة وبتستعملها كل يوم.</p>
+      <ul class="saved-list" id="saved-list"></ul>
+      <form id="saved-form" novalidate>
+        <label class="f" for="saved-title">اسم الرد</label>
+        <input type="text" class="office-input" id="saved-title" maxlength="60" placeholder="مثلاً: التوصيل" autocomplete="off">
+        <label class="f" for="saved-text">النص</label>
+        <textarea class="out-box" id="saved-text" rows="4" maxlength="1500"></textarea>
+        <p class="err" id="saved-err" hidden></p>
+        <button type="submit" class="btn btn-outline">احفظ الرد</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ التسويق ============ -->
+  <section class="desk-panel" id="desk-marketing" hidden>
+    <div class="card">
+      <h1>التسويق</h1>
+      <p class="muted">بوستات جاهزة للستوري والجروبات، من منتجاتك وأسعارك الحقيقية.</p>
+
+      <label class="f" for="post-type">نوع البوست</label>
+      <select class="office-select" id="post-type">
+        <option value="offers">العروض</option>
+        <option value="ushare">أسعار اليوشير</option>
+        <option value="cards">كروت ألفا وتاتش</option>
+        <option value="bundles">باقات الإنترنت</option>
+        <option value="covers">كفرات لموديل</option>
+        <option value="accessories">أكسسوارات</option>
+        <option value="shop">تعريف بالمحل</option>
+      </select>
+      <div class="field" id="post-model-box" hidden>
+        <label class="f" for="post-model">الموديل</label>
+        <select class="office-select" id="post-model"></select>
+      </div>
+
+      <label class="f" for="post-out">البوست</label>
+      <textarea class="out-box" id="post-out" rows="12"></textarea>
+      <div class="stack">
+        <button type="button" class="btn btn-primary" data-copy-from="post-out">نسخ البوست</button>
+        <button type="button" class="btn btn-outline" id="post-share" hidden>شارك</button>
+        <a class="btn btn-wa" data-wa-from="post-out" href="#" target="_blank" rel="noopener">افتح بواتساب</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ فحص المتجر ============ -->
+  <section class="desk-panel" id="desk-check" hidden>
+    <div class="card">
+      <h1>فحص المتجر</h1>
+      <p class="muted">بيفحص منتجات EID CELL بتطبيق متاجر غروب، وبيقلّك شو لازم تصلّح هونيك. ما بيغيّر شي لحالو.</p>
+      <div class="log-stats" id="check-stats"></div>
+      <button type="button" class="btn btn-outline" id="check-images">افحص الصور كمان (بياخد شوي)</button>
+      <ul class="issue-list" id="issue-list"></ul>
+      <p class="muted center" id="check-empty" hidden>ما في ولا غلطة 👌</p>
+    </div>
+  </section>
+
+  <!-- ============ التقرير والسجل ============ -->
+  <section class="desk-panel" id="desk-report" hidden>
+    <div class="card">
+      <h1>التقرير</h1>
+      <p class="muted">من سجل روابط اليوشير عهالتلفون.</p>
+      <div class="log-stats" id="report-stats"></div>
+      <h2>آخر 7 أيام (جيجا)</h2>
+      <div class="bars" id="report-bars"></div>
+      <h2>حسب الخط هالشهر</h2>
+      <ul class="report-lines" id="report-lines"></ul>
+      <p class="hint">طلبات السلّة بتوصلك عالواتساب ومش محسوبة هون، لأنو الموقع ما إلو قاعدة بيانات بعد.</p>
+    </div>
+
+    <div class="card">
+      <h2>سجل الروابط</h2>
+      <p class="muted">كل رابط بتعملو بينحفظ هون. فيك تبعتو من جديد أو تنسخو.</p>
       <ul class="log-list" id="log-list"></ul>
       <p class="muted center" id="log-empty">لسا ما عملت ولا رابط.</p>
       <button type="button" class="text-link" id="log-clear" hidden>امحي السجل كلّو</button>
     </div>
   </section>
 
-  <!-- ============ قفل اللوحة ============ -->
+  <!-- ============ مكاتب الموظفين ============ -->
+  <section class="card staff">
+    <h2>🪑 مكاتب الموظفين</h2>
+    <p class="muted">المكتب جاهز لموظفين ذكاء اصطناعي: خدمة زبائن، وتسويق، وتقارير. هلّق المكاتب فاضية وكل شي ببلاش. لمّا تقرّر، منحط الموظفين بمكاتبن.</p>
+  </section>
+
+  <!-- ============ قفل المكتب ============ -->
   <details class="card settings" id="pin-settings">
-    <summary>قفل اللوحة برمز</summary>
+    <summary>⚙️ قفل المكتب برمز</summary>
     <p class="muted" id="pin-state"></p>
     <form id="pin-form" novalidate>
       <label class="f" for="pin-new">رمز جديد (4 لـ 8 أرقام)</label>
@@ -134,8 +285,10 @@
         <button type="button" class="btn btn-outline" id="pin-remove" hidden>شيل القفل</button>
       </div>
     </form>
-    <p class="hint">الرمز بيمنع حدا يفتح اللوحة عهالتلفون. مش حماية كاملة، لأنو الموقع ما إلو سيرفر. إذا نسيت الرمز، امحي بيانات الموقع من إعدادات المتصفح.</p>
+    <p class="hint">الرمز بيمنع حدا يفتح المكتب عهالتلفون. مش حماية كاملة، لأنو الموقع ما إلو سيرفر. إذا نسيت الرمز، امحي بيانات الموقع من إعدادات المتصفح.</p>
   </details>
+
+  <a class="text-link" href="../" target="_blank" rel="noopener">شوف صفحة الزبائن ↗</a>
 </main>
 
 <footer>© Salah Group</footer>
@@ -143,7 +296,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/appdata.js"></script>
 <script src="../assets/js/admin.js"></script>
+<script src="../assets/js/office.js"></script>
 <script src="../assets/js/lock.js"></script>
 </body>
 </html>

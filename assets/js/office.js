@@ -4,7 +4,9 @@
   "use strict";
 
   var $ = SG.$;
-  var SITE = new URL("../../", location.href.split("#")[0]).href; // الصفحة الرئيسية للزبائن
+  // الصفحة الرئيسية للزبائن: جنب فولدر assets
+  var commonJs = document.querySelector('script[src$="assets/js/common.js"]');
+  var SITE = new URL("../../", commonJs ? commonJs.src : location.href).href;
   var SECTIONS = ["recharges", "internet", "accessory", "cover", "cover_samsung", "cover_infinix", "cover_tecno"];
   var SECTION_NAMES = {
     recharges: "تشريجات", internet: "إنترنت", accessory: "أكسسوارات",
@@ -39,7 +41,10 @@
     document.querySelectorAll(".desk-panel").forEach(function (p) {
       p.hidden = p.id !== "desk-" + name;
     });
-    if (name === "report") renderReport();
+    if (name === "report") {
+      renderReport();
+      if (window.SGAdmin) SGAdmin.renderLog();
+    }
     if (history.replaceState) history.replaceState(null, "", "#" + name);
   }
   desks.forEach(function (d) {
@@ -490,6 +495,7 @@
       stats.appendChild(box);
     });
     $("count-report").textContent = t.act ? t.act + " اليوم" : "";
+    $("count-ushare").textContent = t.act ? t.act + " تفعيل اليوم" : "";
 
     // أعمدة آخر 7 أيام (جيجا)
     var bars = $("report-bars");
@@ -524,6 +530,13 @@
       lineList.appendChild(li);
     });
   }
+
+  window.SGOffice = {
+    refresh: function () {
+      renderReport();
+      if (window.SGAdmin) SGAdmin.renderLog();
+    }
+  };
 
   // ================= البداية =================
   renderTasks();

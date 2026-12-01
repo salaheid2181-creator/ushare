@@ -840,7 +840,7 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
   gap: 8px;
   margin-bottom: 14px;
 }
-@media (min-width: 620px) { .desk-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 620px) { .desk-grid { grid-template-columns: repeat(6, 1fr); } }
 .desk {
   display: flex;
   flex-direction: column;
@@ -985,4 +985,3 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .report-lines li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .report-lines span { color: var(--muted); font-size: 14px; }
 .staff { border-style: dashed; }
-.admin .nav a[aria-current="page"] { color: #fff; border-bottom-color: #c9a15a; }

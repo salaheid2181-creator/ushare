@@ -81,20 +81,16 @@
   }
 
   // التبويبات
-  // التبويبات: act = تفعيل، cancel = إلغاء، log = السجل
+  // التبويبات: act = تفعيل، cancel = إلغاء
   function selectTab(which) {
     $("tab-act").setAttribute("aria-selected", which === "act" ? "true" : "false");
     $("tab-cancel").setAttribute("aria-selected", which === "cancel" ? "true" : "false");
-    $("tab-log").setAttribute("aria-selected", which === "log" ? "true" : "false");
     $("shop-form").hidden = which !== "act";
     $("cancel-form").hidden = which !== "cancel";
-    $("log").hidden = which !== "log";
-    if (which === "log") renderLog();
     invalidate();
   }
   $("tab-act").addEventListener("click", function () { selectTab("act"); });
   $("tab-cancel").addEventListener("click", function () { selectTab("cancel"); });
-  $("tab-log").addEventListener("click", function () { selectTab("log"); });
 
   // ---------- السجل (بينحفظ عالتلفون بس) ----------
   var LOG_KEY = "ushare_log";
@@ -110,6 +106,7 @@
   function logAdd(entry) {
     entry.t = Date.now();
     logSet([entry].concat(logGet()));
+    if (window.SGOffice) SGOffice.refresh();
   }
 
   function waTo(c, msg) {
@@ -136,23 +133,6 @@
     $("log-empty").hidden = log.length > 0;
     $("log-clear").hidden = log.length === 0;
 
-    var now = new Date(), todayAct = 0, todayGb = 0, monthAct = 0;
-    log.forEach(function (x) {
-      var d = new Date(x.t);
-      if (x.type !== "act") return;
-      if (sameDay(d, now)) { todayAct++; todayGb += Number(x.gb) || 0; }
-      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) monthAct++;
-    });
-    var stats = $("log-stats");
-    stats.textContent = "";
-    [["اليوم", todayAct + " تفعيل"], ["جيجا اليوم", String(todayGb)], ["هالشهر", monthAct + " تفعيل"]].forEach(function (st) {
-      var box = document.createElement("div");
-      var b = document.createElement("b"); b.textContent = st[1];
-      var sp = document.createElement("span"); sp.textContent = st[0];
-      box.appendChild(b); box.appendChild(sp);
-      stats.appendChild(box);
-    });
-    stats.hidden = log.length === 0;
 
     log.forEach(function (x) {
       var li = document.createElement("li");
@@ -192,7 +172,10 @@
     if (!confirm("بدك تمحي كل السجل؟ ما فيك ترجّعو.")) return;
     logSet([]);
     renderLog();
+    if (window.SGOffice) SGOffice.refresh();
   });
+
+  window.SGAdmin = { renderLog: renderLog };
 
   // send = true: منفتح واتساب دغري (زر "اعمل وابعت")
   function showResult(link, msg, c, send) {
@@ -281,4 +264,5 @@
   });
 
   renderChips();
+  renderLog();
 })();

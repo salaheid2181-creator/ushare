@@ -8,8 +8,7 @@ https://salaheid2181-creator.github.io/ushare/
 ```
 index.html            الصفحة الرئيسية يلي بيشوفها الزبون
 ushare/index.html     صفحة الزبون لتفعيل يوشير أو إلغاء القديم (?n=...&gb=... أو ?cancel=1)
-admin/index.html      لوحة الإدارة: روابط التفعيل والإلغاء، السجل، قفل الرمز
-admin/office/         المكتب: المهام، ردود جاهزة، التسويق، فحص المتجر، التقرير
+admin/index.html      المكتب (لوحة الإدارة): اليوشير، المهام، ردود جاهزة، التسويق، فحص المتجر، التقرير والسجل، قفل الرمز
 assets/css/style.css  التصميم المشترك لكل الصفحات
 assets/js/common.js   أدوات مشتركة، ومعلومات المحل (الرقم، العنوان، ساعات الدوام)
 assets/js/products.js لائحة المنتجات. الأسعار بتنقرا لحالها من تطبيق متاجر غروب (متجر EID CELL)
@@ -17,12 +16,12 @@ assets/js/appdata.js  قراءة المنتجات والأسعار من التط
 assets/js/home.js     الصفحة الرئيسية: المنتجات، البحث، العروض، تفاصيل المنتج
 assets/js/cart.js     سلّة الطلبات والطلب على واتساب
 assets/js/ushare.js   صفحة اليوشير للزبون
-assets/js/admin.js    لوحة الإدارة
-assets/js/office.js   المكتب
+assets/js/admin.js    مكتب اليوشير: روابط التفعيل والإلغاء والسجل
+assets/js/office.js   باقي مكاتب المكتب
 assets/js/lock.js     قفل الإدارة والمكتب برمز
 assets/img/           اللوغو، أيقونات التطبيق، وصور المنتجات (products/)
 manifest.webmanifest  بيخلّي الموقع يتحفظ عالشاشة الرئيسية متل تطبيق
-admin/manifest.webmanifest  نفس الشي للوحة الإدارة
+admin/manifest.webmanifest  نفس الشي للمكتب
 sw.js                 بيخلّي الموقع يفتح حتى لو النت ضعيف
 ```
 
@@ -37,8 +36,7 @@ sw.js                 بيخلّي الموقع يفتح حتى لو النت ض
 | الصفحة | الرابط |
 |---|---|
 | الرئيسية | `/ushare/` |
-| الإدارة | `/ushare/admin/` |
-| المكتب | `/ushare/admin/office/` |
+| المكتب (الإدارة) | `/ushare/admin/` |
 | تفعيل يوشير | `/ushare/ushare/?n=70123456&gb=22` |
 | إلغاء يوشير | `/ushare/ushare/?cancel=1` |
 
