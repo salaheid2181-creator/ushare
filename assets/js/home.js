@@ -319,6 +319,7 @@
 
   function runSearch() {
     var q = norm(search.value);
+    searching(!!q);
     if (!q) {
       $("search-ask").hidden = true;
       if (currentCat) showCategory(currentCat);
@@ -363,6 +364,11 @@
   });
 
   // ================= العروض =================
+  var hasOffers = false;
+  function searching(on) {
+    $("services").hidden = on;
+    $("offers").hidden = on || !hasOffers;
+  }
   function drawOffers() {
     var list = [];
     allItems().forEach(function (x) {
@@ -372,7 +378,8 @@
     var box = $("offers-grid");
     box.textContent = "";
     list.forEach(function (item) { box.appendChild(productCard(item, true)); });
-    $("offers").hidden = !list.length;
+    hasOffers = !!list.length;
+    $("offers").hidden = !hasOffers || !!norm(search.value);
   }
 
   // ================= البداية =================

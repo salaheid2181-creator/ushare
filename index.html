@@ -36,35 +36,27 @@
     <img src="assets/img/logo.jpg" alt="لوغو Salah Group" width="52" height="52">
     <div>
       <div class="shop-name">Salah Group</div>
-      <div class="shop-sub">تلفونات · برمجة</div>
+      <div class="shop-sub">كروت · إنترنت · أكسسوارات</div>
     </div>
+    <a class="top-wa" data-wa="مرحبا Salah Group 👋" href="https://wa.me/96170467628" target="_blank" rel="noopener" aria-label="احكينا على واتساب"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.4z"/></svg></a>
   </div>
   <nav class="nav" aria-label="أقسام الصفحة">
     <a href="#services">خدماتنا</a>
     <a href="#products">المنتجات</a>
-    <a href="#dev">برمجة</a>
     <a href="#contact">تواصل</a>
   </nav>
 </header>
 
 <main>
 
-  <section class="hero-home">
-    <h1>كل شي لتلفونك<br>بمحل واحد</h1>
-    <p>كروت وتشريج، يوشير وباقات إنترنت، تلفونات وأكسسوارات. ابعتلنا على واتساب ومنخدمك دغري.</p>
-    <div class="hero-actions">
-      <a class="btn btn-wa btn-xl" data-wa="مرحبا Salah Group 👋" href="https://wa.me/96170467628" target="_blank" rel="noopener">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.4z"/></svg>
-        اطلب على واتساب
-      </a>
-      <a class="btn btn-light" href="tel:+96170467628">اتصل: <span dir="ltr">70 467 628</span></a>
+  <section class="intro">
+    <h1>كل شي لتلفونك بمحل واحد</h1>
+    <p>كروت وتشريج، يوشير وباقات إنترنت، تلفونات وأكسسوارات.</p>
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="product-search" placeholder="دوّر على منتج: شاحن، A54، يوشير..." aria-label="دوّر على منتج" autocomplete="off" enterkeyhint="search">
     </div>
-    <p class="hero-also">وكمان من Salah Group: <a href="#dev">💻 تطبيقات ومواقع</a></p>
-  </section>
-
-  <section id="offers" class="section" hidden>
-    <h2 class="section-title">عروض 🔥</h2>
-    <ul class="product-grid" id="offers-grid"></ul>
+    <p class="search-count" id="search-count" aria-live="polite"></p>
   </section>
 
   <section id="services" class="section">
@@ -96,11 +88,10 @@
 
   <section id="products" class="section">
     <h2 class="section-title">منتجاتنا والأسعار</h2>
-    <div class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input type="search" id="product-search" placeholder="دوّر على منتج: شاحن، A54، يوشير..." aria-label="دوّر على منتج" autocomplete="off" enterkeyhint="search">
+    <div id="offers" class="offers-strip" hidden>
+      <h3>🔥 عروض</h3>
+      <ul class="product-grid offers-row" id="offers-grid"></ul>
     </div>
-    <p class="search-count" id="search-count" aria-live="polite"></p>
     <div class="product-tabs" id="product-tabs" role="tablist"></div>
     <div class="product-filter" id="product-filter" hidden>
       <label class="f" for="model-select">اختار موديل تلفونك</label>

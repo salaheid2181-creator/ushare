@@ -1021,3 +1021,35 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .whish-way img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 6px; }
 .whish-num { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
 .whish-box > .muted { font-size: 14px; text-align: center; margin: 6px 0 10px; }
+
+/* ================= الواجهة الجديدة ================= */
+.top-wa {
+  margin-inline-start: auto; flex-shrink: 0;
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--wa); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(0,0,0,.25);
+}
+.top-wa:focus-visible { outline: 3px solid #e6c587; outline-offset: 2px; }
+.intro { margin-top: 6px; }
+.intro h1 { font-size: 22px; line-height: 1.35; margin: 0 4px 4px; }
+.intro p { color: var(--muted); font-size: 15px; margin: 0 4px 12px; }
+@media (min-width: 620px) { .intro h1 { font-size: 26px; } }
+.intro .search { margin-bottom: 4px; }
+
+/* خدماتنا: تلات كروت صغار جنب بعض عالتلفون */
+@media (max-width: 619px) {
+  .services-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .service { padding: 12px 6px; align-items: center; text-align: center; border-radius: 14px; }
+  .service-icon { width: 44px; height: 44px; margin-bottom: 2px; }
+  .service b { font-size: 14px; line-height: 1.35; }
+  .service span:last-child:not(.service-icon) { display: none; }
+}
+#services { margin-top: 18px; }
+
+/* العروض: شريط بيتمرّق بقسم المنتجات */
+.offers-strip { margin: 0 0 16px; }
+.offers-strip h3 { font-size: 18px; font-weight: 800; margin: 0 4px 8px; }
+.offers-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: thin; }
+.offers-row > li { flex: 0 0 44%; scroll-snap-align: start; }
+@media (min-width: 620px) { .offers-row > li { flex-basis: 30%; } }
