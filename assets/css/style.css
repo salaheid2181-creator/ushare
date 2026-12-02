@@ -1139,3 +1139,5 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 }
 .fav-empty { padding: 24px 8px; }
 #fav-dialog .product-grid { margin-top: 6px; }
+
+.new-badge { background: #c9a15a; color: #3d0a18; }

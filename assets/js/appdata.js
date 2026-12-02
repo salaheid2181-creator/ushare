@@ -26,6 +26,7 @@
     if ("doubleValue" in f) return f.doubleValue;
     if ("booleanValue" in f) return f.booleanValue;
     if ("arrayValue" in f) return (f.arrayValue.values || []).map(fieldValue);
+    if ("timestampValue" in f) return f.timestampValue;
     return null;
   }
 
@@ -51,7 +52,7 @@
 
   var FIELDS = ["name", "title", "price", "currency", "active", "image", "imageUrl", "images",
                 "order", "groupTitle", "modelLabel", "description",
-                "offerActive", "showInOffers", "offerPrice", "offerTitle"];
+                "offerActive", "showInOffers", "offerPrice", "offerTitle", "createdAt"];
 
   function loadSection(section) {
     var body = {
@@ -94,7 +95,8 @@
           currency: cur,
           description: String(fieldValue(f.description) || "").trim(),
           images: images,
-          offer: offer
+          offer: offer,
+          created: Date.parse(fieldValue(f.createdAt) || "") || 0
         };
         live[path] = info;
 
@@ -123,9 +125,35 @@
         return a.groupOrder - b.groupOrder || a.group.localeCompare(b.group) || a.order - b.order;
       });
       liveItems[section] = items;
+      saveCache(section);
     }).catch(function () {
       failed[section] = true;
     });
+  }
+
+  // ---------- نسخة محفوظة عالتلفون ----------
+  // منعرض آخر نسخة دغري، وبنفس الوقت منجيب الأسعار الجديدة من التطبيق ومنحدّث
+  var CACHE = "sg_appcache_v1_", MAX_AGE = 14 * 864e5;
+  function saveCache(section) {
+    try {
+      var l = {};
+      Object.keys(live).forEach(function (k) { if (k.indexOf(section + "/") === 0) l[k] = live[k]; });
+      localStorage.setItem(CACHE + section, JSON.stringify({ at: Date.now(), live: l, items: liveItems[section] || [] }));
+    } catch (e) {}
+  }
+  function cached(sections) {
+    var any = false;
+    sections.forEach(function (s) {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE + s) || "null");
+        if (!c || !c.live || Date.now() - c.at > MAX_AGE) return;
+        Object.keys(c.live).forEach(function (k) { live[k] = c.live[k]; });
+        (c.items || []).forEach(function (it) { if (live[it.id]) it.live = live[it.id]; });
+        liveItems[s] = c.items || [];
+        any = true;
+      } catch (e) {}
+    });
+    return any;
   }
 
   // بيقرا كذا قسم سوا. بيرجع Promise بيخلص لمّا كلّن يخلصوا (حتى لو واحد فشل)
@@ -146,6 +174,7 @@
     validPrice: validPrice,
     fieldValue: fieldValue,
     niceModel: niceModel,
-    load: load
+    load: load,
+    cached: cached
   };
 })();

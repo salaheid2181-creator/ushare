@@ -109,6 +109,7 @@
     imageInto(pic, item.img, item.name);
     var l = liveOf(item);
     if (l && l.offer) pic.appendChild(el("span", "offer-badge", "عرض"));
+    else if (l && l.created && Date.now() - l.created < 14 * 864e5) pic.appendChild(el("span", "offer-badge new-badge", "جديد"));
     open.appendChild(pic);
 
     var body = el("div", "product-body");
@@ -547,6 +548,14 @@
     }
   }
   openWanted(false);
+
+  if (SGApp.cached(sections)) {
+    loading = false;
+    drawOffers();
+    drawFavs();
+    if (currentCat) showCategory(currentCat);
+    openWanted(false);
+  }
 
   SGApp.load(sections).then(function () {
     loading = false;
