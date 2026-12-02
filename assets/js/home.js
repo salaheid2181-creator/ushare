@@ -360,25 +360,4 @@
 
   drawVisit();
 
-  // 🎬 المناسبة الدينية الجاية (تقويم أم القرى)، إذا قريبة منذكّر الجوامع يحجزوا الفيديو
-  (function () {
-    var box = SG.$("media-occasion");
-    if (!box) return;
-    var fmt;
-    try { fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric" }); } catch (e) { return; }
-    var OCC = [[1, 1, "رأس السنة الهجرية"], [3, 12, "المولد النبوي"], [9, 1, "رمضان"], [10, 1, "عيد الفطر"], [12, 10, "عيد الأضحى"]];
-    var d = new Date(); d.setHours(12, 0, 0, 0);
-    for (var i = 1; i <= 90; i++) {
-      d.setDate(d.getDate() + 1);
-      var h = {};
-      fmt.formatToParts(d).forEach(function (p) { if (p.type === "day" || p.type === "month") h[p.type] = parseInt(p.value, 10); });
-      for (var k = 0; k < OCC.length; k++) {
-        if (OCC[k][0] === h.month && OCC[k][1] === h.day) {
-          box.textContent = "🌙 " + OCC[k][2] + " بعد " + i + " يوم تقريباً، احجز فيديو جامعك من هلّق.";
-          box.hidden = false;
-          return;
-        }
-      }
-    }
-  })();
 })();

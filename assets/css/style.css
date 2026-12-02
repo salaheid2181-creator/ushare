@@ -990,17 +990,14 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .hero-also { position: relative; z-index: 1; margin: 16px 0 0; font-size: 15px; color: #f1dfe3; }
 .hero-also a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .more-grid { display: grid; gap: 12px; }
-@media (min-width: 620px) { .more-grid { grid-template-columns: 1fr 1fr; } }
 .more-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
   display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 130px;
   border-top: 5px solid var(--more, var(--red));
 }
-.more-media { --more: #1f7a5a; }
 .more-dev { --more: #2f5fb0; }
 .more-icon { font-size: 30px; line-height: 1; }
 .more-card h3 { font-size: 19px; font-weight: 800; margin: 2px 0 0; }
 .more-card p { color: var(--muted); font-size: 15px; margin: 0; }
 .more-card .btn { margin-top: auto; }
-.more-card p + .btn, .more-occasion + .btn { margin-top: 10px; }
-.more-occasion { color: var(--text) !important; font-weight: 700; background: rgba(31,122,90,.1); border-radius: 12px; padding: 8px 12px; }
+.more-card p + .btn { margin-top: 10px; }
