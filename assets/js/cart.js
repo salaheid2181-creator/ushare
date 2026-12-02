@@ -107,6 +107,8 @@
     var t = totals();
     $("cart-total").textContent = totalText(t) || "—";
     $("cart-unpriced").hidden = !t.unpriced;
+    $("whish-amount").textContent = totalText(t) ? "المبلغ: " + totalText(t) : "";
+    $("whish-wait").hidden = !t.unpriced;
   }
 
   function render() {
@@ -157,6 +159,7 @@
     if (totalText(t)) lines.push("المجموع: " + totalText(t) + (t.unpriced ? " + أغراض بلا سعر" : ""));
     var note = $("cart-note").value.trim();
     if (note) lines.push("ملاحظة: " + note);
+    if ($("whish-box").open) lines.push("الدفع: Whish Money");
     return lines.join("\n");
   }
 
@@ -173,6 +176,12 @@
   });
   $("cart-send").addEventListener("click", function () {
     $("cart-send").href = SG.waLink(orderMessage());
+  });
+  $("whish-copy").addEventListener("click", function () {
+    var n = SG.SHOP.phone;
+    function done() { SG.toast("انسخ الرقم ✓ " + n); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done, function () { prompt("الرقم:", n); });
+    else prompt("الرقم:", n);
   });
   $("cart-clear").addEventListener("click", function () {
     if (!confirm("بدك تفضّي السلّة؟")) return;

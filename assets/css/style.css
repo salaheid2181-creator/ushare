@@ -1008,3 +1008,16 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .pay-note { margin: 12px 0 0; font-size: 15px; color: var(--muted); text-align: center; }
 .pay-note b { color: var(--text); }
 .search-ask { margin: 4px 0 8px; }
+
+/* ================= Whish Money بالسلّة ================= */
+.whish-box { border: 2px solid #e6007e; border-radius: 16px; padding: 4px 14px; margin: 12px 0; background: rgba(230,0,126,.05); }
+.whish-box summary { cursor: pointer; font-weight: 800; font-size: 16px; padding: 10px 0; min-height: 44px; display: flex; align-items: center; list-style: none; }
+.whish-box summary::-webkit-details-marker { display: none; }
+.whish-box summary::after { content: "▾"; margin-inline-start: auto; }
+.whish-box[open] summary::after { content: "▴"; }
+.whish-amount { font-weight: 800; font-size: 18px; margin: 0 0 8px; }
+.whish-wait { font-weight: 700; color: var(--red); margin: 0 0 8px; }
+.whish-way { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.whish-way img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 6px; }
+.whish-num { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+.whish-box > .muted { font-size: 14px; text-align: center; margin: 6px 0 10px; }

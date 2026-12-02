@@ -181,7 +181,22 @@
   <div id="cart-footer">
     <div class="cart-total-row"><span>المجموع</span><b class="price" id="cart-total"></b></div>
     <p class="muted cart-unpriced" id="cart-unpriced" hidden>في أغراض بلا سعر، منخبرك سعرها عالواتساب.</p>
-    <p class="pay-note">💳 الدفع عن طريق <b>Whish Money</b></p>
+    <details class="whish-box" id="whish-box">
+      <summary>💳 ادفع بـ Whish Money</summary>
+      <p class="whish-amount" id="whish-amount"></p>
+      <p class="whish-wait" id="whish-wait" hidden>في أغراض بلا سعر: ابعت الطلب أول، ومنخبرك قديش المجموع قبل ما تدفع.</p>
+      <div class="whish-way">
+        <b>من تلفون تاني:</b> افتح تطبيق Whish وصوّر الرمز.
+        <img src="assets/img/whish-qr.jpg" alt="رمز Whish Money تبع Salah Group" width="200" height="200" loading="lazy">
+        <a class="text-link" href="assets/img/whish-qr.jpg" download="salah-group-whish-qr.jpg">نزّل الرمز عالصور</a>
+      </div>
+      <div class="whish-way">
+        <b>من نفس التلفون:</b> ابعت عالرقم
+        <span class="whish-num" dir="ltr">70 467 628</span>
+        <button type="button" class="btn btn-outline btn-sm" id="whish-copy">انسخ الرقم</button>
+      </div>
+      <p class="muted">بعد ما تدفع، ابعت الطلب عالواتساب مع صورة التحويل، ومنأكّدلك.</p>
+    </details>
     <label class="f" for="cart-note">ملاحظة <span class="opt">(اختياري: اسمك، العنوان، اللون...)</span></label>
     <textarea id="cart-note" rows="2" maxlength="300"></textarea>
     <a class="btn btn-wa btn-xl" id="cart-send" href="#" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>
