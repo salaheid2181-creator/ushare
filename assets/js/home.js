@@ -4,6 +4,17 @@
 
   var $ = SG.$;
   var data = window.SG_PRODUCTS || { categories: [] };
+  (function arrange() {
+    var by = {};
+    data.categories.forEach(function (c) { by[c.id] = c; });
+    if (!by.alfa || !by.touch) return;
+    var recharge = {
+      id: "recharge", title: "تشريج",
+      items: by.alfa.items.concat(by.touch.items),
+      subs: [{ id: "alfa", title: "ألفا", items: by.alfa.items }, { id: "touch", title: "تاتش", items: by.touch.items }]
+    };
+    data.categories = [by.accessories, recharge, by.ushare, by.bundles, by.covers].filter(Boolean);
+  })();
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -49,7 +60,7 @@
   }
 
   // الكروت والأيام واليوشير والباقات بيتعبّوا على خط، فمنسأل عن الرقم بالسلّة
-  var LINE_CATS = ["alfa", "touch", "ushare", "bundles"];
+  var LINE_CATS = ["recharge", "ushare", "bundles"];
   function catIdOf(item) {
     var found = null;
     data.categories.forEach(function (c) {
@@ -201,10 +212,18 @@
     var g = $("favs-grid");
     g.textContent = "";
     list.forEach(function (x) { g.appendChild(productCard(x, true)); });
-    hasFavs = !!list.length;
-    $("favs").hidden = !hasFavs || !!norm(search.value);
+    $("fav-empty").hidden = !!list.length;
+    $("fav-count").textContent = list.length;
+    $("fav-count").hidden = !list.length;
   }
-  var hasFavs = false;
+  var favDialog = $("fav-dialog");
+  $("fav-open").addEventListener("click", function () { drawFavs(); favDialog.showModal(); });
+  $("fav-close").addEventListener("click", function () { favDialog.close(); });
+  favDialog.addEventListener("click", function (e) {
+    if (e.target === favDialog) { favDialog.close(); return; }
+    // فتح منتج من المفضّلة: منسكّر المفضّلة ومنفتح التفاصيل
+    if (e.target.closest && e.target.closest(".product-open")) favDialog.close();
+  });
 
   // رابط المنتج: ?p=<المعرّف>، بيفتح الصفحة عالمنتج دغري
   function linkFor(item) { return SG.productLink(item.id); }
@@ -237,7 +256,7 @@
   var tabs = $("product-tabs"), grid = $("product-grid"), status = $("product-status");
   var filterBox = $("product-filter"), modelSelect = $("model-select");
   var search = $("product-search");
-  var currentCat = null;
+  var currentCat = null, currentSub = "", currentSubOf = null;
 
   function catById(id) {
     var cat = null;
@@ -312,7 +331,22 @@
       b.setAttribute("aria-selected", b.getAttribute("data-id") === id ? "true" : "false");
     });
 
+    $("grid-title").hidden = true;
     var items = itemsOf(cat);
+    var subBox = $("sub-tabs");
+    subBox.textContent = "";
+    subBox.hidden = !cat.subs;
+    if (cat.subs) {
+      if (currentSubOf !== id) { currentSub = ""; currentSubOf = id; }
+      [{ id: "", title: "الكل" }].concat(cat.subs).forEach(function (sub) {
+        var b = el("button", null, sub.title);
+        b.type = "button";
+        b.setAttribute("aria-pressed", sub.id === currentSub ? "true" : "false");
+        b.addEventListener("click", function () { currentSub = sub.id; showCategory(id); });
+        subBox.appendChild(b);
+      });
+      cat.subs.forEach(function (sub) { if (sub.id === currentSub) items = sub.items; });
+    }
     var isCovers = cat.live && cat.live.some(function (s) { return BRANDS[s]; });
     filterBox.hidden = !(isCovers && items.length);
     if (isCovers && items.length) {
@@ -450,8 +484,6 @@
   var hasOffers = false;
   function searching(on) {
     $("services").hidden = on;
-    $("offers").hidden = on || !hasOffers;
-    $("favs").hidden = on || !hasFavs;
   }
   function drawOffers() {
     var list = [];
@@ -459,12 +491,26 @@
       var l = liveOf(x.item);
       if (l && l.offer && list.indexOf(x.item) < 0) list.push(x.item);
     });
-    var box = $("offers-grid");
-    box.textContent = "";
-    list.forEach(function (item) { box.appendChild(productCard(item, true)); });
+    offerItems = list;
     hasOffers = !!list.length;
-    $("offers").hidden = !hasOffers || !!norm(search.value);
   }
+  var offerItems = [];
+
+  // 🔥 العروض: بتطلع بمحل المنتجات
+  function showOffers() {
+    if (search.value) { search.value = ""; $("search-count").textContent = ""; $("search-ask").hidden = true; searching(false); }
+    currentCat = null;
+    tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+    filterBox.hidden = true;
+    $("sub-tabs").hidden = true;
+    drawGrid(offerItems, true);
+    $("grid-title").textContent = "🔥 العروض" + (offerItems.length ? " (" + offerItems.length + ")" : "");
+    $("grid-title").hidden = false;
+    showStatus(offerItems.length ? "" : (loading ? "عم نحمّل العروض..." : "ما في عروض هلّق، تابعنا حتى تعرف أول ما ينزل عرض."));
+  }
+  document.querySelectorAll('[data-show="offers"]').forEach(function (a) {
+    a.addEventListener("click", function () { showOffers(); });
+  });
 
   // ================= البداية =================
   data.categories.forEach(function (c, i) {
@@ -508,6 +554,7 @@
     drawFavs();
     if (search.value) runSearch();
     else if (currentCat) showCategory(currentCat);
+    else showOffers();
     openWanted(true);
   });
 
