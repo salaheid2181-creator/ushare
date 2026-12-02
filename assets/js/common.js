@@ -121,8 +121,24 @@
     box.hidden = false;
   }
 
+  // ---------- رابط قصير لكل منتج ----------
+  // المعرّف من التطبيق طويل كتير، فمنعمل منّو رمز قصير ثابت (7 أحرف تقريباً)
+  var SITE = (function () {
+    var s = document.currentScript && document.currentScript.src;
+    return s ? s.split("assets/js/common.js")[0] : location.origin + location.pathname.replace(/[^/]*$/, "");
+  })();
+  function shortId(id) {
+    var h = 2166136261;
+    id = String(id);
+    for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function productLink(id) { return SITE + "?p=" + shortId(id); }
+
   window.SG = {
     SHOP: SHOP,
+    shortId: shortId,
+    productLink: productLink,
     $: $,
     parsePrice: parsePrice,
     formatPrice: formatPrice,

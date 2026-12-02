@@ -130,9 +130,7 @@
   }
 
   // رابط المنتج: ?p=<المعرّف>، بيفتح الصفحة عالمنتج دغري
-  function linkFor(item) {
-    return location.origin + location.pathname + "?p=" + encodeURIComponent(item.id);
-  }
+  function linkFor(item) { return SG.productLink(item.id); }
   dialog.addEventListener("close", function () {
     if (/[?&]p=/.test(location.search)) {
       try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
@@ -398,7 +396,8 @@
   function openWanted(final) {
     if (!wanted) return;
     var hit = null;
-    allItems().forEach(function (x) { if (!hit && x.item.id === wanted) hit = x.item; });
+    // الرابط القصير، أو القديم الطويل يلي انبعت قبل
+    allItems().forEach(function (x) { if (!hit && (SG.shortId(x.item.id) === wanted || x.item.id === wanted)) hit = x.item; });
     if (hit) {
       wanted = null;
       var y = $("products").getBoundingClientRect().top + scrollY - 120;

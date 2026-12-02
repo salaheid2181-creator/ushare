@@ -153,6 +153,7 @@
       var name = x.group && x.name.indexOf(x.group) < 0 ? x.name + " (" + x.group + ")" : x.name;
       var price = x.price ? " = " + SG.formatPrice({ price: x.price * x.qty, currency: x.currency }) : " (اسأل عالسعر)";
       lines.push((i + 1) + ". " + name + " × " + x.qty + price);
+      lines.push("   🖼️ " + SG.productLink(x.key)); // بيفتح المنتج مع صورتو
     });
     var t = totals();
     lines.push("");
