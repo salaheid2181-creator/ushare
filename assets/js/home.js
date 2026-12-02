@@ -125,8 +125,31 @@
     var label = item.group && item.name.indexOf(item.group) < 0 ? item.name + " (" + item.group + ")" : item.name;
     $("pd-ask").href = SG.waLink(p ? "مرحبا، عندي سؤال عن: " + label : "مرحبا، قديش سعر: " + label + "؟");
 
+    try { history.replaceState(null, "", linkFor(item)); } catch (e) {}
     dialog.showModal();
   }
+
+  // رابط المنتج: ?p=<المعرّف>، بيفتح الصفحة عالمنتج دغري
+  function linkFor(item) {
+    return location.origin + location.pathname + "?p=" + encodeURIComponent(item.id);
+  }
+  dialog.addEventListener("close", function () {
+    if (/[?&]p=/.test(location.search)) {
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    }
+  });
+  $("pd-share").addEventListener("click", function () {
+    if (!detailItem) return;
+    var url = linkFor(detailItem), p = priceOf(detailItem);
+    var text = detailItem.name + (p ? " بـ " + SG.formatPrice(p) : "") + " من Salah Group";
+    if (navigator.share) {
+      navigator.share({ title: detailItem.name, text: text, url: url }).catch(function () {});
+      return;
+    }
+    function done() { SG.toast("انسخ رابط المنتج ✓"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt("انسخ الرابط:", url); });
+    else prompt("انسخ الرابط:", url);
+  });
 
   $("pd-add").addEventListener("click", function () {
     if (detailItem) SGCart.add(cartItem(detailItem));
@@ -256,8 +279,37 @@
     "يوشير": ["ushare", "usher"], "ushare": ["يوشير"], "usher": ["يوشير"],
     "gb": ["جيجا"], "جيجا": ["gb"], "كفر": ["كفرات", "cover", "case"], "cover": ["كفر"], "case": ["كفر"],
     "شاحن": ["charger"], "charger": ["شاحن"], "سماعه": ["سماعات", "airpods"], "سماعات": ["airpods"],
-    "كبل": ["وصله", "cable"], "وصله": ["كبل", "cable"], "cable": ["كبل", "وصله"]
+    "كبل": ["وصله", "cable"], "وصله": ["كبل", "cable"], "cable": ["كبل", "وصله"],
+    "شحان": ["شاحن", "charger"], "شاحنه": ["شاحن", "charger"], "شواحن": ["شاحن", "charger"],
+    "باور": ["power", "باور بانك"], "power": ["باور"], "بانك": ["bank", "باور"], "powerbank": ["باور", "power"],
+    "لزقه": ["حمايه", "glass", "screen", "شاشه"], "حمايه": ["لزقه", "glass"], "glass": ["لزقه", "حمايه"], "سكرين": ["screen", "لزقه"],
+    "سماعه": ["سماعات", "airpods", "earphone", "headphone"], "airpods": ["سماعات", "سماعه"], "ايربودز": ["airpods", "سماعات"], "هيدفون": ["headphone", "سماعات"],
+    "ساعه": ["watch", "smart watch"], "watch": ["ساعه"],
+    "شاومي": ["xiaomi", "redmi", "mi"], "xiaomi": ["شاومي", "redmi"], "ريدمي": ["redmi", "xiaomi"], "redmi": ["ريدمي", "شاومي"],
+    "هواوي": ["huawei"], "huawei": ["هواوي"], "اوبو": ["oppo"], "oppo": ["اوبو"], "نوكيا": ["nokia"], "nokia": ["نوكيا"],
+    "كرت": ["كروت", "تشريج", "recharge"], "كروت": ["كرت", "تشريج"], "تشريج": ["كرت", "كروت", "recharge"], "recharge": ["تشريج"],
+    "انترنت": ["internet", "جيجا", "باقه"], "internet": ["انترنت"], "باقه": ["باقات", "انترنت"], "ايام": ["يوم", "days"], "days": ["ايام"],
+    "كفرات": ["كفر", "cover", "case"], "كڤر": ["كفر", "cover"], "جراب": ["كفر", "cover", "case"]
   };
+
+  // غلطة حرف وحدة (حرف زايد، ناقص، أو مغيّر) منعتبرها نفس الكلمة، للكلمات يلي 4 أحرف وفوق
+  function nearWord(a, b) {
+    if (a === b) return true;
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1 || Math.min(la, lb) < 3) return false;
+    var i = 0, j = 0, diff = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+    }
+    return diff + (la - i) + (lb - j) <= 1;
+  }
+  function matches(hay, tokens, compact, w) {
+    if (hay.indexOf(w) >= 0 || compact.indexOf(w.replace(/ /g, "")) >= 0) return true;
+    if (w.length < 4) return false;
+    return tokens.some(function (t) { return nearWord(w, t) || (t.length > w.length && nearWord(w, t.slice(0, w.length))); });
+  }
 
   function allItems() {
     var out = [];
@@ -270,15 +322,25 @@
   function runSearch() {
     var q = norm(search.value);
     if (!q) {
+      $("search-ask").hidden = true;
       if (currentCat) showCategory(currentCat);
       return;
     }
-    var words = q.split(" ").map(function (w) { return [w].concat(SYNONYMS[w] || []); });
+    // "ال" بأول الكلمة ما بتفرق (الشاحن = شاحن)
+    var words = q.split(" ").map(function (w) {
+      var base = w.length > 4 && w.indexOf("ال") === 0 ? w.slice(2) : w;
+      return [w, base].concat(SYNONYMS[w] || [], SYNONYMS[base] || []);
+    });
+    var seen = [];
     var found = allItems().filter(function (x) {
+      if (seen.indexOf(x.item) >= 0) return false;
       var hay = norm([x.item.name, x.item.note, x.item.group, x.item.brand, x.cat.title].join(" "));
-      return words.every(function (alts) {
-        return alts.some(function (w) { return hay.indexOf(w) >= 0; });
+      var tokens = hay.split(" "), compact = hay.replace(/ /g, "");
+      var ok = words.every(function (alts) {
+        return alts.some(function (w) { return matches(hay, tokens, compact, w); });
       });
+      if (ok) seen.push(x.item);
+      return ok;
     }).map(function (x) { return x.item; });
 
     tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
@@ -287,6 +349,10 @@
     showStatus(found.length ? "" : (loading ? "عم نحمّل المنتجات..." :
       "ما لقينا شي. جرّب كلمة تانية، أو ابعتلنا على واتساب شو بدك."));
     $("search-count").textContent = found.length ? "لقينا " + found.length + " منتج" : "";
+    // ما لقى شي؟ الزبون بيطلبو منّا عالواتساب
+    var ask = $("search-ask");
+    ask.hidden = !!found.length || loading;
+    if (!found.length) ask.href = SG.waLink("مرحبا، دوّرت عالصفحة وما لقيت: " + search.value.trim() + ". عندكن ياه؟");
   }
 
   var searchTimer;
@@ -311,20 +377,6 @@
     $("offers").hidden = !list.length;
   }
 
-  // ================= زورنا =================
-  function drawVisit() {
-    var s = SG.SHOP;
-    if (!s.address && !s.hours && !s.mapsUrl) return;
-    $("visit-address").textContent = s.address;
-    $("visit-address-row").hidden = !s.address;
-    $("visit-hours").textContent = s.hours;
-    $("visit-hours-row").hidden = !s.hours;
-    if (s.mapsUrl) $("visit-map").href = s.mapsUrl;
-    $("visit-map").hidden = !s.mapsUrl;
-    $("visit").hidden = false;
-    $("nav-visit").hidden = false;
-  }
-
   // ================= البداية =================
   data.categories.forEach(function (c, i) {
     var b = el("button", null, c.title);
@@ -341,11 +393,31 @@
   data.categories.forEach(function (c) {
     (c.live || []).forEach(function (s) { if (sections.indexOf(s) < 0) sections.push(s); });
   });
+  // إذا الرابط لمنتج، منفتحو (المنتجات الثابتة دغري، ويلي من التطبيق بعد ما يحمّلوا)
+  var wanted = new URLSearchParams(location.search).get("p");
+  function openWanted(final) {
+    if (!wanted) return;
+    var hit = null;
+    allItems().forEach(function (x) { if (!hit && x.item.id === wanted) hit = x.item; });
+    if (hit) {
+      wanted = null;
+      var y = $("products").getBoundingClientRect().top + scrollY - 120;
+      scrollTo(0, Math.max(0, y));
+      showDetails(hit);
+    } else if (final) {
+      wanted = null;
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      SG.toast("هالمنتج ما عاد موجود، شوف المنتجات التانية");
+    }
+  }
+  openWanted(false);
+
   SGApp.load(sections).then(function () {
     loading = false;
     drawOffers();
     if (search.value) runSearch();
     else if (currentCat) showCategory(currentCat);
+    openWanted(true);
   });
 
   // كروت الخدمات بتفتح القسم تبعها بالمنتجات
@@ -358,6 +430,5 @@
     a.href = SG.waLink(a.getAttribute("data-wa"));
   });
 
-  drawVisit();
 
 })();

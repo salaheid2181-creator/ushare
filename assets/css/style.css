@@ -1001,3 +1001,10 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .more-card p { color: var(--muted); font-size: 15px; margin: 0; }
 .more-card .btn { margin-top: auto; }
 .more-card p + .btn { margin-top: 10px; }
+
+/* ================= فيسبوك، الدفع، البحث ================= */
+.btn-fb { background: #1877f2; color: #fff; border-color: #1877f2; }
+.btn-fb:hover { background: #0f63d1; }
+.pay-note { margin: 12px 0 0; font-size: 15px; color: var(--muted); text-align: center; }
+.pay-note b { color: var(--text); }
+.search-ask { margin: 4px 0 8px; }
