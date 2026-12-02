@@ -64,3 +64,18 @@
     location.replace("../");
   }
 })();
+
+// 🎬 الفيديو بيشتغل جوّا الصفحة، وما بينزل إلا لما الزبون يكبس
+document.querySelectorAll("[data-video]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var v = document.createElement("video");
+    v.src = b.getAttribute("data-video");
+    v.controls = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.className = "how-video";
+    b.replaceWith(v);
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(function () {});
+    if (window.SGStats) SGStats.send("video", b.getAttribute("data-video-name") || "", 0, true);
+  });
+});

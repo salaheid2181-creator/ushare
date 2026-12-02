@@ -48,12 +48,42 @@
     box.appendChild(img);
   }
 
+  // الكروت والأيام واليوشير والباقات بيتعبّوا على خط، فمنسأل عن الرقم بالسلّة
+  var LINE_CATS = ["alfa", "touch", "ushare", "bundles"];
+  function catIdOf(item) {
+    var found = null;
+    data.categories.forEach(function (c) {
+      if (found) return;
+      if (itemsOf(c).indexOf(item) >= 0) found = c.id;
+    });
+    return found;
+  }
   function cartItem(item) {
     var p = priceOf(item);
     return {
       key: item.id, name: item.name, group: item.group || "", img: item.img || "",
-      price: p ? p.price : null, currency: p ? p.currency : "LBP"
+      price: p ? p.price : null, currency: p ? p.currency : "LBP",
+      line: LINE_CATS.indexOf(catIdOf(item)) >= 0
     };
+  }
+
+  // ================= المفضّلة (عتلفون الزبون) =================
+  var FAV = "sg_favs";
+  function favs() { try { var a = JSON.parse(localStorage.getItem(FAV) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function isFav(item) { return favs().indexOf(item.id) >= 0; }
+  function toggleFav(item) {
+    var a = favs(), i = a.indexOf(item.id);
+    if (i >= 0) a.splice(i, 1); else { a.unshift(item.id); if (window.SGStats) SGStats.send("fav", item.name, 0, true); }
+    try { localStorage.setItem(FAV, JSON.stringify(a.slice(0, 60))); } catch (e) {}
+    SG.toast(i >= 0 ? "انشال من المفضّلة" : "انزاد عالمفضّلة ❤️");
+    document.querySelectorAll('.fav-btn[data-id="' + CSS.escape(item.id) + '"]').forEach(function (b) { paintFav(b, i < 0); });
+    if (detailItem === item) paintPdFav();
+    drawFavs();
+  }
+  function paintFav(b, on) {
+    b.textContent = on ? "❤️" : "🤍";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", (on ? "شيل من المفضّلة: " : "زيد عالمفضّلة: ") + b.getAttribute("data-name"));
   }
 
   function productCard(item, showGroup) {
@@ -80,6 +110,14 @@
     body.appendChild(el("span", p ? "price" : "price ask", p ? SG.formatPrice(p) : "اسأل عالسعر"));
     open.appendChild(body);
     li.appendChild(open);
+
+    var fav = el("button", "fav-btn");
+    fav.type = "button";
+    fav.setAttribute("data-id", item.id);
+    fav.setAttribute("data-name", item.name);
+    paintFav(fav, isFav(item));
+    fav.addEventListener("click", function () { toggleFav(item); });
+    li.appendChild(fav);
 
     var add = el("button", "product-btn", "زيد عالسلّة");
     add.type = "button";
@@ -126,8 +164,47 @@
     $("pd-ask").href = SG.waLink(p ? "مرحبا، عندي سؤال عن: " + label : "مرحبا، قديش سعر: " + label + "؟");
 
     try { history.replaceState(null, "", linkFor(item)); } catch (e) {}
-    dialog.showModal();
+    paintPdFav();
+    drawSimilar(item);
+    if (window.SGStats) SGStats.send("product", item.name, 0, true);
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
   }
+
+  function paintPdFav() {
+    var on = detailItem && isFav(detailItem);
+    $("pd-fav").textContent = on ? "❤️ بالمفضّلة" : "🤍 زيد عالمفضّلة";
+    $("pd-fav").setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  $("pd-fav").addEventListener("click", function () { if (detailItem) toggleFav(detailItem); });
+
+  // 4 منتجات من نفس القسم: نفس الموديل أول، بعدين نفس الماركة، بعدين الباقي
+  function drawSimilar(item) {
+    var cid = catIdOf(item), box = $("pd-similar"), list = [];
+    var cat = cid ? catById(cid) : null;
+    if (cat) {
+      var pool = itemsOf(cat).filter(function (x) { return x !== item && priceOf(x); });
+      function score(x) { return (item.group && x.group === item.group ? 2 : 0) + (item.brand && x.brand === item.brand ? 1 : 0); }
+      pool.sort(function (a, b) { return score(b) - score(a); });
+      list = pool.slice(0, 4);
+    }
+    box.textContent = "";
+    list.forEach(function (x) { box.appendChild(productCard(x, true)); });
+    $("pd-similar-box").hidden = !list.length;
+  }
+
+  function drawFavs() {
+    var ids = favs(), all = allItems(), list = [];
+    ids.forEach(function (id) {
+      for (var i = 0; i < all.length; i++) if (all[i].item.id === id) { if (list.indexOf(all[i].item) < 0) list.push(all[i].item); break; }
+    });
+    var g = $("favs-grid");
+    g.textContent = "";
+    list.forEach(function (x) { g.appendChild(productCard(x, true)); });
+    hasFavs = !!list.length;
+    $("favs").hidden = !hasFavs || !!norm(search.value);
+  }
+  var hasFavs = false;
 
   // رابط المنتج: ?p=<المعرّف>، بيفتح الصفحة عالمنتج دغري
   function linkFor(item) { return SG.productLink(item.id); }
@@ -226,7 +303,7 @@
   function showCategory(id) {
     var cat = catById(id);
     if (!cat) return;
-    if (search.value) { search.value = ""; }
+    if (search.value) { search.value = ""; $("search-count").textContent = ""; $("search-ask").hidden = true; searching(false); }
     if (currentCat !== id) modelSelect.value = "";
     currentCat = id;
     tabs.hidden = false;
@@ -348,13 +425,19 @@
     showStatus(found.length ? "" : (loading ? "عم نحمّل المنتجات..." :
       "ما لقينا شي. جرّب كلمة تانية، أو ابعتلنا على واتساب شو بدك."));
     $("search-count").textContent = found.length ? "لقينا " + found.length + " منتج" : "";
+    // منسجّل البحث بعد ما يوقف الزبون عن الكتابة شوي
+    clearTimeout(statTimer);
+    var term = search.value.trim();
+    if (!loading && term.length >= 2 && window.SGStats) {
+      statTimer = setTimeout(function () { SGStats.send(found.length ? "search" : "miss", term, found.length, true); }, 1500);
+    }
     // ما لقى شي؟ الزبون بيطلبو منّا عالواتساب
     var ask = $("search-ask");
     ask.hidden = !!found.length || loading;
     if (!found.length) ask.href = SG.waLink("مرحبا، دوّرت عالصفحة وما لقيت: " + search.value.trim() + ". عندكن ياه؟");
   }
 
-  var searchTimer;
+  var searchTimer, statTimer;
   search.addEventListener("input", function () {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () {
@@ -368,6 +451,7 @@
   function searching(on) {
     $("services").hidden = on;
     $("offers").hidden = on || !hasOffers;
+    $("favs").hidden = on || !hasFavs;
   }
   function drawOffers() {
     var list = [];
@@ -421,6 +505,7 @@
   SGApp.load(sections).then(function () {
     loading = false;
     drawOffers();
+    drawFavs();
     if (search.value) runSearch();
     else if (currentCat) showCategory(currentCat);
     openWanted(true);

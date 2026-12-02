@@ -109,6 +109,7 @@
     $("cart-unpriced").hidden = !t.unpriced;
     $("whish-amount").textContent = totalText(t) ? "المبلغ: " + totalText(t) : "";
     $("whish-wait").hidden = !t.unpriced;
+    $("line-box").hidden = !items.some(function (x) { return x.line; });
   }
 
   function render() {
@@ -132,10 +133,11 @@
       x.qty = Math.min(x.qty + 1, 99);
       x.price = item.price; // آخر سعر
       x.currency = item.currency;
+      x.line = !!item.line;
     } else {
       items.push({
         key: item.key, name: item.name, group: item.group || "", img: item.img || "",
-        price: item.price || null, currency: item.currency || "LBP", qty: 1
+        price: item.price || null, currency: item.currency || "LBP", qty: 1, line: !!item.line
       });
     }
     save();
@@ -159,10 +161,27 @@
     lines.push("");
     if (totalText(t)) lines.push("المجموع: " + totalText(t) + (t.unpriced ? " + أغراض بلا سعر" : ""));
     var note = $("cart-note").value.trim();
+    var line = lineNumber();
+    if (line && items.some(function (x) { return x.line; })) lines.push("📱 الرقم يلي بدّو يتعبّى: " + line);
     if (note) lines.push("ملاحظة: " + note);
     if ($("whish-box").open) lines.push("الدفع: Whish Money");
     return lines.join("\n");
   }
+
+  // رقم الخط: اختياري. إذا مكتوب صح منرتّبو، وإذا لأ منبعتو متل ما هو
+  var LINE = "sg_line";
+  function lineNumber() {
+    var raw = $("cart-line").value.trim();
+    if (!raw) return "";
+    var n = SG.normalizeNumber(raw);
+    return n ? n.slice(0, 2) + " " + n.slice(2, 5) + " " + n.slice(5) : raw;
+  }
+  try { $("cart-line").value = localStorage.getItem(LINE) || ""; } catch (e) {}
+  $("cart-line").addEventListener("input", function () {
+    var raw = $("cart-line").value.trim();
+    $("line-hint").hidden = !raw || !!SG.normalizeNumber(raw);
+    try { localStorage.setItem(LINE, raw); } catch (e) {}
+  });
 
   function open() {
     renderList();
@@ -177,6 +196,7 @@
   });
   $("cart-send").addEventListener("click", function () {
     $("cart-send").href = SG.waLink(orderMessage());
+    if (window.SGStats) SGStats.send("order", "", count(), false);
   });
   $("whish-copy").addEventListener("click", function () {
     var n = SG.SHOP.phone;

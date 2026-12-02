@@ -89,6 +89,10 @@
 
   <section id="products" class="section">
     <h2 class="section-title">منتجاتنا والأسعار</h2>
+    <div id="favs" class="offers-strip" hidden>
+      <h3>❤️ المفضّلة</h3>
+      <ul class="product-grid offers-row" id="favs-grid"></ul>
+    </div>
     <div id="offers" class="offers-strip" hidden>
       <h3>🔥 عروض</h3>
       <ul class="product-grid offers-row" id="offers-grid"></ul>
@@ -189,6 +193,11 @@
       </div>
       <p class="muted">بعد ما تدفع، ابعت الطلب عالواتساب مع صورة التحويل، ومنأكّدلك.</p>
     </details>
+    <div class="line-box" id="line-box" hidden>
+      <label class="f" for="cart-line">📱 رقم الخط يلي بدك تعبّيه <span class="opt">(اختياري)</span></label>
+      <input type="tel" id="cart-line" inputmode="numeric" maxlength="20" dir="ltr" placeholder="03 123 456" autocomplete="off">
+      <p class="line-hint" id="line-hint" hidden>الرقم لازم يكون 8 أرقام، متل 03123456. فيك تبعت الطلب هيك كمان.</p>
+    </div>
     <label class="f" for="cart-note">ملاحظة <span class="opt">(اختياري: اسمك، العنوان، اللون...)</span></label>
     <textarea id="cart-note" rows="2" maxlength="300"></textarea>
     <a class="btn btn-wa btn-xl" id="cart-send" href="#" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>
@@ -208,16 +217,22 @@
   <p class="muted" id="pd-group"></p>
   <p class="price pd-price" id="pd-price"></p>
   <p class="pd-desc" id="pd-desc"></p>
+  <button type="button" class="pd-fav" id="pd-fav" aria-pressed="false">🤍 زيد عالمفضّلة</button>
   <div class="stack">
     <button type="button" class="btn btn-primary btn-xl" id="pd-add">زيد عالسلّة</button>
     <a class="btn btn-outline" id="pd-ask" href="#" target="_blank" rel="noopener">اسأل على واتساب</a>
     <button type="button" class="btn btn-outline" id="pd-share">🔗 شارك المنتج</button>
+  </div>
+  <div class="pd-similar" id="pd-similar-box" hidden>
+    <h3>ممكن يعجبك كمان</h3>
+    <ul class="product-grid offers-row" id="pd-similar"></ul>
   </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/common.js"></script>
+<script src="assets/js/stats.js"></script>
 <script src="assets/js/products.js"></script>
 <script src="assets/js/appdata.js"></script>
 <script src="assets/js/cart.js"></script>
