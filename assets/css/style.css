@@ -1053,3 +1053,44 @@ html.locked header, html.locked main, html.locked footer { visibility: hidden; }
 .offers-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: thin; }
 .offers-row > li { flex: 0 0 44%; scroll-snap-align: start; }
 @media (min-width: 620px) { .offers-row > li { flex-basis: 30%; } }
+
+/* ================= تصميم 1: بنر وأيقونات ================= */
+.banner { margin-top: 4px; }
+.banner-box {
+  background: linear-gradient(160deg, #8a1030 0%, #5a0019 75%);
+  color: #fff; border-radius: 22px; padding: 22px 20px 44px;
+  position: relative; overflow: hidden;
+}
+.banner-box::after {
+  content: ""; position: absolute; inset-inline-start: -50px; bottom: -70px;
+  width: 170px; height: 170px; border-radius: 50%;
+  border: 24px solid rgba(201,161,90,.2); pointer-events: none;
+}
+.banner-box h1 { font-size: 24px; line-height: 1.35; margin: 0 0 6px; position: relative; z-index: 1; }
+.banner-box p { color: #f1dfe3; font-size: 15px; margin: 0; position: relative; z-index: 1; }
+@media (min-width: 620px) { .banner-box { padding: 30px 30px 52px; } .banner-box h1 { font-size: 30px; } }
+.banner-search { margin: -26px 12px 4px; z-index: 2; }
+.banner-search input { background: var(--card); box-shadow: 0 6px 18px rgba(90,0,25,.18); border-color: transparent; }
+.banner .search-count { margin-inline: 16px; }
+
+.cats {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  margin: 16px -4px 0; padding: 2px 4px 4px; scroll-margin-top: 130px;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cat {
+  flex: 1 0 50px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--text); text-decoration: none; font-weight: 700; font-size: 12px; min-height: 44px; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-icon {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--red-soft); color: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .1s, background .15s;
+}
+.cat:hover .cat-icon { background: var(--red); color: #fff; }
+.cat:active .cat-icon { transform: scale(.94); }
+.cat:focus-visible { outline: none; }
+.cat:focus-visible .cat-icon { outline: 3px solid var(--text); outline-offset: 2px; }
+#products { margin-top: 20px; }

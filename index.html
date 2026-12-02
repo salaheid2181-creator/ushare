@@ -38,10 +38,9 @@
       <div class="shop-name">Salah Group</div>
       <div class="shop-sub">كروت · إنترنت · أكسسوارات</div>
     </div>
-    <a class="top-wa" data-wa="مرحبا Salah Group 👋" href="https://wa.me/96170467628" target="_blank" rel="noopener" aria-label="احكينا على واتساب"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.4z"/></svg></a>
   </div>
   <nav class="nav" aria-label="أقسام الصفحة">
-    <a href="#services">خدماتنا</a>
+    <a href="#services">الأقسام</a>
     <a href="#products">المنتجات</a>
     <a href="#contact">تواصل</a>
   </nav>
@@ -49,41 +48,43 @@
 
 <main>
 
-  <section class="intro">
-    <h1>كل شي لتلفونك بمحل واحد</h1>
-    <p>كروت وتشريج، يوشير وباقات إنترنت، تلفونات وأكسسوارات.</p>
-    <div class="search">
+  <section class="banner">
+    <div class="banner-box">
+      <h1>كل شي لتلفونك<br>بمحل واحد</h1>
+      <p>كروت، يوشير، إنترنت وأكسسوارات</p>
+    </div>
+    <div class="search banner-search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input type="search" id="product-search" placeholder="دوّر على منتج: شاحن، A54، يوشير..." aria-label="دوّر على منتج" autocomplete="off" enterkeyhint="search">
     </div>
     <p class="search-count" id="search-count" aria-live="polite"></p>
   </section>
 
-  <section id="services" class="section">
-    <h2 class="section-title">خدماتنا</h2>
-    <div class="services-grid">
-      <a class="service" href="#products" data-cat="alfa">
-        <span class="service-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
-        </span>
-        <b>كروت وتشريج</b>
-        <span>كروت ألفا وتاتش وأيام صلاحية</span>
-      </a>
-      <a class="service" href="#products" data-cat="ushare">
-        <span class="service-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>
-        </span>
-        <b>يوشير وباقات إنترنت</b>
-        <span>يوشير، باقات أسبوعية وAlfa Gift</span>
-      </a>
-      <a class="service" href="#products" data-cat="accessories">
-        <span class="service-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-        </span>
-        <b>أكسسوارات وكفرات</b>
-        <span>كفرات لكل الموديلات، سماعات، شواحن وأكتر</span>
-      </a>
-    </div>
+  <section id="services" class="cats" aria-label="الأقسام">
+    <a class="cat" href="#products" data-cat="alfa">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+      <span>ألفا</span>
+    </a>
+    <a class="cat" href="#products" data-cat="touch">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M9 7h6"/></svg></span>
+      <span>تاتش</span>
+    </a>
+    <a class="cat" href="#products" data-cat="ushare">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></span>
+      <span>يوشير</span>
+    </a>
+    <a class="cat" href="#products" data-cat="bundles">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+      <span>إنترنت</span>
+    </a>
+    <a class="cat" href="#products" data-cat="accessories">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>
+      <span>أكسسوارات</span>
+    </a>
+    <a class="cat" href="#products" data-cat="covers">
+      <span class="cat-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="9" cy="6.5" r="1.5"/></svg></span>
+      <span>كفرات</span>
+    </a>
   </section>
 
   <section id="products" class="section">
